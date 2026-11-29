@@ -1,5 +1,6 @@
 package com.bexai.bexaiinventory.presentation.ui.navigation
 
+import android.net.Uri
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ReceiptLong
 import androidx.compose.material.icons.filled.Home
@@ -23,3 +24,9 @@ val items = listOf(
     Screen.Stock,
     Screen.Alertas
 )
+
+object FichaRoute {
+    const val ARG_SKU = "sku"
+    const val ROUTE = "ficha/{$ARG_SKU}"
+    fun crear(sku: String) = "ficha/${Uri.encode(sku)}"
+}

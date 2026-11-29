@@ -20,6 +20,7 @@ import com.bexai.bexaiinventory.presentation.viewmodel.StockViewModel
 @Composable
 fun StockCatalogScreen(
     onAbrirEscaner: () -> Unit = {},
+    onVerFicha: (String) -> Unit = {},
     stockViewModel: StockViewModel = viewModel()
 ) {
     // Escuchamos el estado reactivo desde el ViewModel (conectado a Room)
@@ -97,7 +98,7 @@ fun StockCatalogScreen(
             ) {
                 items(uiState.productosFiltrados, key = { it.sku }) { producto ->
                     StockItemCard(producto = producto) {
-                        // Acción al presionar el producto o el botón de la tarjeta
+                        onVerFicha(producto.sku)
                     }
                 }
             }

@@ -8,6 +8,7 @@ data class InventarioUiState(
     val pasillo: String = "Todos",
     val seleccionadoSku: String? = null,
     val contados: Set<String> = emptySet(), // skus rectificados en esta sesión
+    val conteoConfirmado: Boolean = false,  // el operador confirmo el conteo
     val cargando: Boolean = true
 ) {
     // chips de pasillo
