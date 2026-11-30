@@ -6,14 +6,12 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -25,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bexai.bexaiinventory.domain.model.Producto
+import com.bexai.bexaiinventory.presentation.ui.components.AccionesConteoBar
 import com.bexai.bexaiinventory.presentation.ui.components.ProductoItemCard
 import com.bexai.bexaiinventory.presentation.ui.components.RectificarConteoDialog
 import com.bexai.bexaiinventory.presentation.ui.components.SeccionTitulo
@@ -42,6 +41,9 @@ fun ConteoScreen(
     val lista = state.filtrados
     val contadosEnLista = lista.count { it.sku in state.contados }
     val progreso = if (lista.isEmpty()) 0f else contadosEnLista.toFloat() / lista.size
+
+    // No se si quieres se deja como conteo parcial (contadosEnLista > 0) --> seria eso en vez de == lista.size
+    val conteoCompleto = lista.isNotEmpty() && contadosEnLista == lista.size
 
     Column(Modifier.fillMaxSize()) {
         TopBar(subtitle = "Conteo y rectificación")
@@ -85,12 +87,13 @@ fun ConteoScreen(
             }
         }
 
-        OutlinedButton(
-            onClick = onVolver,
-            modifier = Modifier.fillMaxWidth().padding(16.dp).navigationBarsPadding()
-        ) {
-            Text("Volver al inicio")
-        }
+        // Botón Confirmar
+        AccionesConteoBar(
+            textoConfirmar = if (state.conteoConfirmado) "Conteo confirmado ✓" else "Confirmar conteo",
+            onConfirmar = { viewModel.confirmarConteo() },
+            onVolver = onVolver,
+            confirmarHabilitado = conteoCompleto && !state.conteoConfirmado
+        )
     }
 
     productoARectificar?.let { producto ->

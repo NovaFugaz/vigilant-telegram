@@ -34,7 +34,8 @@ class InventarioViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun onPasilloChange(pasillo: String) {
-        _uiState.update { it.copy(pasillo = pasillo) }
+        // al cambiar de pasillo se empieza un conteo nuevo
+        _uiState.update { it.copy(pasillo = pasillo, conteoConfirmado = false) }
     }
 
     fun onSeleccionar(sku: String) {
@@ -44,7 +45,18 @@ class InventarioViewModel(application: Application) : AndroidViewModel(applicati
     fun rectificar(sku: String, nuevoStock: Int) {
         viewModelScope.launch {
             repository.actualizarStock(sku, nuevoStock)
-            _uiState.update { it.copy(contados = it.contados + sku, seleccionadoSku = null) }
+            // si rectifica algo después de confirmar, hay que volver a confirmar
+            _uiState.update {
+                it.copy(
+                    contados = it.contados + sku,
+                    seleccionadoSku = null,
+                    conteoConfirmado = false
+                )
+            }
         }
+    }
+
+    fun confirmarConteo() {
+        _uiState.update { it.copy(conteoConfirmado = true) }
     }
 }

@@ -1,12 +1,16 @@
 package com.bexai.bexaiinventory.presentation.ui.navigation
 
+import android.R.attr.type
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.navArgument
 import com.bexai.bexaiinventory.presentation.ui.view.HomeOperadorScreen
 import com.bexai.bexaiinventory.presentation.ui.view.AlertasScreen
+import com.bexai.bexaiinventory.presentation.ui.view.FichaProductoScreen
 import com.bexai.bexaiinventory.presentation.ui.view.StockCatalogScreen
 import com.bexai.bexaiinventory.presentation.ui.view.UnderConstructionScreen
 
@@ -31,9 +35,19 @@ fun AppNavHost (
               onAbrirBusqueda = onAbrirBusqueda,
               onAbrirConteo = onAbrirConteo)
       }
-      composable(Screen.Stock.route) {
-          StockCatalogScreen(onAbrirEscaner = onAbrirEscaner)
-      }
+        composable(Screen.Stock.route) {
+            StockCatalogScreen(
+                onAbrirEscaner = onAbrirEscaner,
+                onVerFicha = { sku -> navController.navigate(FichaRoute.crear(sku)) }
+            )
+        }
+
+        composable(
+            route = FichaRoute.ROUTE,
+            arguments = listOf(navArgument(FichaRoute.ARG_SKU) { type = NavType.StringType })
+        ) {
+            FichaProductoScreen(onVolver = { navController.popBackStack() })
+        }
       composable(Screen.Alertas.route) {
           AlertasScreen()
       }

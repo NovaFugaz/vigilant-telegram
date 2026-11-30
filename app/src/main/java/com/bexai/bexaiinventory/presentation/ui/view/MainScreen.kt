@@ -21,6 +21,7 @@ import androidx.navigation.compose.rememberNavController
 import com.bexai.bexaiinventory.presentation.ui.components.ActionSalida
 import com.bexai.bexaiinventory.presentation.ui.components.TopBar
 import com.bexai.bexaiinventory.presentation.ui.navigation.AppNavHost
+import com.bexai.bexaiinventory.presentation.ui.navigation.FichaRoute
 import com.bexai.bexaiinventory.presentation.ui.navigation.items
 import com.bexai.bexaiinventory.presentation.viewmodel.JornadaEstado
 import com.bexai.bexaiinventory.presentation.viewmodel.JornadaViewModel
@@ -46,7 +47,10 @@ fun MainScreen(
         is JornadaEstado.Iniciada -> {
             val navController = rememberNavController()
             val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
-            val titulo = items.find { it.route == currentRoute }?.title ?: "Inicio"
+
+           // "ficha" en topbar en vez de "inicio"
+            val titulo = items.find { it.route == currentRoute }?.title
+                ?: if (currentRoute == FichaRoute.ROUTE) "Ficha" else "Inicio"
 
             Scaffold(
                 topBar = {
