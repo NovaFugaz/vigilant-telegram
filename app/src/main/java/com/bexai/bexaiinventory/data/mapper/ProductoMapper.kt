@@ -28,3 +28,40 @@ fun ProductoEntity.toDomain(): Producto {
         )
     )
 }
+
+fun com.bexai.bexaiinventory.data.remote.dto.ProductoDto.toDomain(): Producto {
+    return Producto(
+        sku = sku,
+        ean13 = ean13 ?: "",
+        nombre = nombre,
+        descripcion = descripcion ?: "",
+        stockTienda = 0,
+        stockMinimo = stockMinimo ?: 0,
+        unidadMedida = UnidadMedida.fromString(unidadMedida ?: "UN"),
+        valor = (valor ?: 0.0).toLong(),
+        Ubicacion = Ubicacion(
+            zona = "Z-01",
+            pasillo = "P-01",
+            estante = "E-01",
+            nivel = "N-01"
+        )
+    )
+}
+
+fun com.bexai.bexaiinventory.data.remote.dto.ProductoDto.toEntity(sucursalId: Int = 1): ProductoEntity {
+    return ProductoEntity(
+        sku = sku,
+        ean13 = ean13 ?: "",
+        nombre = nombre,
+        descripcion = descripcion ?: "",
+        stockTienda = 0,
+        stockMinimo = stockMinimo ?: 0,
+        unidadMedida = unidadMedida ?: "UN",
+        valor = (valor ?: 0.0).toLong(),
+        sucursalId = sucursalId,
+        zona = "Z-01",
+        pasillo = "P-01",
+        estante = "E-01",
+        nivel = "N-01"
+    )
+}
