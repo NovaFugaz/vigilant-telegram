@@ -11,12 +11,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.bexai.bexaiinventory.domain.model.Tarea
 import com.bexai.bexaiinventory.presentation.ui.components.AccesoRapidoCard
 import com.bexai.bexaiinventory.presentation.ui.components.MetricasCard
 import com.bexai.bexaiinventory.presentation.ui.components.PrimaryButton
@@ -31,6 +33,7 @@ fun HomeOperadorScreen(
     onAbrirScanner: () -> Unit = {},
     onAbrirBusqueda: () -> Unit = {},
     onAbrirConteo: () -> Unit = {},
+    onAbrirTarea: (Tarea) -> Unit,
     viewModel: HomeOperadorViewModel = viewModel(
         key = operadorCodigo,
         factory = HomeOperadorViewModel.factory(operadorCodigo)
@@ -93,13 +96,13 @@ fun HomeOperadorScreen(
         // TAREAS
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SeccionTitulo("Tareas asignadas del turno")
+            if (state.tareas.isEmpty()) {
+                Text("No tienes tareas pendientes 🎉")
+            }
             state.tareas.forEach { tarea ->
                 TareaCard(tarea = tarea, onClick = {
-                    when (tarea.tipo) {
-                        TipoTarea.CONTEO,
-                        TipoTarea.RECONTEO -> onAbrirConteo()
-                        TipoTarea.RECEPCION -> onAbrirScanner()
-                    }
+                    viewModel.iniciarTarea(tarea.id)
+                    onAbrirTarea(tarea)
                 })
             }
         }

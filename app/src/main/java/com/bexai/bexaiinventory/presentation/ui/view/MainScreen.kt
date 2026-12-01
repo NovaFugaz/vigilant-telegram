@@ -18,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.bexai.bexaiinventory.domain.model.Tarea
 import com.bexai.bexaiinventory.presentation.ui.components.ActionSalida
 import com.bexai.bexaiinventory.presentation.ui.components.TopBar
 import com.bexai.bexaiinventory.presentation.ui.navigation.AppNavHost
@@ -32,6 +33,7 @@ fun MainScreen(
     onAbrirEscaner: () -> Unit = {},
     onAbrirBusqueda: () -> Unit = {},
     onAbrirConteo: () -> Unit = {},
+    onAbrirTarea: (Tarea) -> Unit,
     jornadaViewModel: JornadaViewModel = viewModel()
 ) {
     val estado by jornadaViewModel.estado.collectAsState()
@@ -96,6 +98,7 @@ fun MainScreen(
                     onAbrirEscaner = onAbrirEscaner,
                     onAbrirBusqueda = onAbrirBusqueda,
                     onAbrirConteo = onAbrirConteo,
+                    onAbrirTarea = onAbrirTarea,
                     modifier = Modifier.padding(innerPadding)
                 )
             }

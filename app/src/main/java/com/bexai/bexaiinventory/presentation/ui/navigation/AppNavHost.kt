@@ -8,6 +8,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.navArgument
+import com.bexai.bexaiinventory.domain.model.Tarea
 import com.bexai.bexaiinventory.presentation.ui.view.HomeOperadorScreen
 import com.bexai.bexaiinventory.presentation.ui.view.AlertasScreen
 import com.bexai.bexaiinventory.presentation.ui.view.FichaProductoScreen
@@ -22,6 +23,7 @@ fun AppNavHost (
     onAbrirEscaner: () -> Unit = {},
     onAbrirBusqueda: () -> Unit = {},
     onAbrirConteo: () -> Unit = {},
+    onAbrirTarea: (Tarea) -> Unit,
     modifier: Modifier = Modifier
 ){
     NavHost(
@@ -33,7 +35,8 @@ fun AppNavHost (
           HomeOperadorScreen(operadorCodigo = operadorCodigo,
               onAbrirScanner = onAbrirEscaner,
               onAbrirBusqueda = onAbrirBusqueda,
-              onAbrirConteo = onAbrirConteo)
+              onAbrirConteo = onAbrirConteo,
+              onAbrirTarea = onAbrirTarea)
       }
         composable(Screen.Stock.route) {
             StockCatalogScreen(

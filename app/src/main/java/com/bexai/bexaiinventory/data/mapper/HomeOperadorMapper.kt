@@ -18,5 +18,6 @@ fun TareaEntity.toDomain() = Tarea(
     titulo = titulo,
     detalle = detalle,
     accion = accion,
-    tipo = tipo
+    tipo = tipo,
+    pasillo = pasillo
 )

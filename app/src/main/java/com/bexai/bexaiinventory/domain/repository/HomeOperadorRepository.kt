@@ -2,10 +2,13 @@ package com.bexai.bexaiinventory.domain.repository
 
 import com.bexai.bexaiinventory.data.local.dao.MetricasJornadaDao
 import com.bexai.bexaiinventory.data.local.dao.TareaDao
+import com.bexai.bexaiinventory.data.local.entity.TareaEntity
 import com.bexai.bexaiinventory.data.local.seed.MockData
 import com.bexai.bexaiinventory.data.mapper.toDomain
+import com.bexai.bexaiinventory.domain.model.AccionTarea
 import com.bexai.bexaiinventory.domain.model.MetricasJornada
 import com.bexai.bexaiinventory.domain.model.Tarea
+import com.bexai.bexaiinventory.domain.model.TipoTarea
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -44,4 +47,21 @@ class HomeOperadorRepository(
             }
         }
     }
+
+    suspend fun completar(id: Int) = tareaDao.completar(id)
+    suspend fun inicar(id: Int) = tareaDao.marcarEnCurso(id)
+    suspend fun eliminar(id: Int) = tareaDao.eliminar(id)
+
+    suspend fun agregar(
+        codigo: String,
+        titulo: String,
+        detalle: String,
+        accion: AccionTarea,
+        tipo: TipoTarea,
+        pasillo: String? = null
+    ) = tareaDao.insertarUna(
+        TareaEntity(
+            operadorCodigo = codigo, titulo = titulo, detalle = detalle, accion = accion, tipo = tipo, pasillo = pasillo
+        )
+    )
 }

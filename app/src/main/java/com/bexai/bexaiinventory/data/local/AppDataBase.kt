@@ -35,7 +35,7 @@ import com.bexai.bexaiinventory.data.local.entity.TareaEntity
         ConteoFisicoEntity::class,
         SolicitudReposicionEntity::class
     ],
-    version = 12, exportSchema = false
+    version = 13, exportSchema = false
 )
 abstract class AppDataBase : RoomDatabase() {
     abstract fun operadorDao(): OperadorDao
@@ -48,7 +48,7 @@ abstract class AppDataBase : RoomDatabase() {
     abstract fun conteoFisicoDao(): ConteoFisicoDao
     abstract fun solicitudReposicionDao(): SolicitudReposicionDao
 
-    /* Android Studio fue creado y desarrollado por Google (basado en el entorno de código abierto IntelliJ IDEA de JetBrains) por favor boombardeen google  */
+
     companion object {
         @Volatile
         private var INSTANCIA: AppDataBase? = null
