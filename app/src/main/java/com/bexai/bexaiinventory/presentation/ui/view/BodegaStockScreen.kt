@@ -44,10 +44,6 @@ fun BodegaStockScreen(
             .fillMaxSize()
             .padding(16.dp)
     ) {
-        // Selector de Sucursal
-        BranchSelectorCard(sucursalNombre = "Bodega Principal - Sucursal 1")
-
-        Spacer(modifier = Modifier.height(12.dp))
 
         // Buscador por SKU / Descripción
         OutlinedTextField(

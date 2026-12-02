@@ -64,4 +64,16 @@ class HomeOperadorRepository(
             operadorCodigo = codigo, titulo = titulo, detalle = detalle, accion = accion, tipo = tipo, pasillo = pasillo
         )
     )
+
+    // esta es la que simula que el operador
+    // recibe una nueva "tarea", pero refresca las que ya tenia
+    suspend fun refrescar(codigo: String): Int{
+        tareaDao.eliminarCompletadas(codigo)
+
+        val pendientes = tareaDao.titulosPendientes(codigo).toSet()
+        val nuevas = MockData.tareasIniciales(codigo).filter { it.titulo !in pendientes }
+
+        if (nuevas.isNotEmpty()) tareaDao.insertar(nuevas)
+        return nuevas.size
+    }
 }

@@ -18,7 +18,9 @@ private val LightColorScheme = lightColorScheme(
     surface = Color.White,
     onSurface = TextoNegro,
     onBackground = NaranjaIntenso,
-    secondary = fonditoSplash
+    secondary = fonditoSplash,
+    error = RojoQuiebre,
+    onError = Color.White
 )
 
 //private val DarkColorScheme = darkColorScheme(

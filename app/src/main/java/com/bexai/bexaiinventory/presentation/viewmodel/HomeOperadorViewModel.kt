@@ -8,17 +8,26 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import com.bexai.bexaiinventory.data.local.AppDataBase
 import com.bexai.bexaiinventory.domain.model.MetricasJornada
+import com.bexai.bexaiinventory.domain.model.SyncInfo
 import com.bexai.bexaiinventory.domain.model.Tarea
 import com.bexai.bexaiinventory.domain.repository.HomeOperadorRepository
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
+import kotlin.time.ExperimentalTime
 
 data class HomeOperadorUiState(
     val metricas: MetricasJornada = MetricasJornada(),
-    val tareas: List<Tarea> = emptyList()
+    val tareas: List<Tarea> = emptyList(),
+    val syncInfo: SyncInfo = SyncInfo(mensajeEstado = "")
 )
 
 class HomeOperadorViewModel(
@@ -29,24 +38,45 @@ class HomeOperadorViewModel(
     private val db = AppDataBase.getDatabase(application)
     private val repository = HomeOperadorRepository(db.metricasJornadaDao(), db.tareaDao())
 
-    fun iniciarTarea(id: Int){
-        viewModelScope.launch { repository.inicar(id) }
-    }
+    private val _syncInfo = MutableStateFlow(SyncInfo(mensajeEstado = ""))
 
     val uiState: StateFlow<HomeOperadorUiState> = combine(
         repository.metricas(codigo),
-        repository.tareas(codigo)
-    ) { metricas, tareas ->
-        HomeOperadorUiState(metricas = metricas, tareas = tareas)
+        repository.tareas(codigo),
+        _syncInfo
+    ) { metricas, tareas, sync ->
+        HomeOperadorUiState(metricas = metricas, tareas = tareas, syncInfo = sync)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeOperadorUiState())
 
     init {
         // datos de prueba, solo se crean la primera vez
         viewModelScope.launch { repository.datosP(codigo) }
     }
+    fun iniciarTarea(id: Int){
+        viewModelScope.launch { repository.inicar(id) }
+    }
+
+    // simula que trae tareas nuevas
+    @OptIn(ExperimentalTime::class)
+    fun refrescarTareas() {
+        if (_syncInfo.value.isSincronizando) return
+
+        viewModelScope.launch {
+            _syncInfo.update { it.copy(isSincronizando = true, mensajeEstado = "") }
+            delay(1200)
+
+            val nuevas = repository.refrescar(codigo)
+            val ahora = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+
+            _syncInfo.value = SyncInfo(
+                ultimaSincronizacion = ahora,
+                isSincronizando = false,
+                mensajeEstado = if (nuevas > 0) "Llegaron $nuevas tareas nuevas" else "Sin novedades"
+            )
+        }
+    }
 
     companion object {
-        // el ViewModel necesita el código del operador, por eso la factory
         fun factory(codigo: String) = viewModelFactory {
             initializer {
                 HomeOperadorViewModel(this[APPLICATION_KEY] as Application, codigo)

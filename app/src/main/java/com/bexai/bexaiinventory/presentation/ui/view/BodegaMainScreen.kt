@@ -10,7 +10,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.navigation.NavType
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.bexai.bexaiinventory.presentation.ui.components.ActionSalida
+import com.bexai.bexaiinventory.presentation.ui.navigation.FichaRoute
 import com.bexai.bexaiinventory.presentation.ui.navigation.tabsBodega
 import com.bexai.bexaiinventory.presentation.viewmodel.JornadaEstado
 import com.bexai.bexaiinventory.presentation.viewmodel.JornadaViewModel
@@ -31,25 +36,40 @@ fun BodegaMainScreen(
         // Al terminar la jornada vuelve al login
         JornadaEstado.SinJornada -> LaunchedEffect(Unit) { onSinJornada() }
 
-        is JornadaEstado.Iniciada -> RoleScaffold(
-            tabs = tabsBodega,
-            info = "${e.detalle.sucursalNombre} · ${e.detalle.turno.titulo}",
-            topBarActions = {
-                ActionSalida(
-                    descripcion = "Terminar jornada",
-                    titulo = "¿Terminar jornada?",
-                    mensaje = "Se cerrará tu jornada y volverás al inicio de sesión.",
-                    textoConfirmar = "Terminar",
-                    onConfirmar = { jornadaViewModel.terminarJornada() }
-                )
+        is JornadaEstado.Iniciada -> {
+            val navController = rememberNavController()
+
+            RoleScaffold(
+                tabs = tabsBodega,
+                navController = navController,
+                topBarActions = {
+                    ActionSalida(
+                        descripcion = "Terminar jornada",
+                        titulo = "¿Terminar jornada?",
+                        mensaje = "Se cerrará tu jornada y volverás al inicio de sesión.",
+                        textoConfirmar = "Terminar",
+                        onConfirmar = { jornadaViewModel.terminarJornada() }
+                    )
+                },
+                extraRoutes = {
+                    composable(
+                        route = FichaRoute.ROUTE,
+                        arguments = listOf(navArgument(FichaRoute.ARG_SKU) { type = NavType.StringType })
+                ) {
+                    FichaProductoScreen(onVolver = { navController.popBackStack() })
+                }
             }
         ) { route ->
             when (route) {
-                "bodega_stock" -> BodegaStockScreen(onAbrirEscaner = onAbrirEscaner)
+                "bodega_stock" -> StockCatalogScreen(
+                    onAbrirEscaner = onAbrirEscaner,
+                    onVerFicha = { sku -> navController.navigate(FichaRoute.crear(sku)) }
+                )
                 "bodega_diferencias" -> DiferenciasBodegaScreen()
                 "bodega_reposicion" -> SolicitudReposicionScreen()
                 else -> UnderConstructionScreen(title = route)
             }
         }
     }
+}
 }
