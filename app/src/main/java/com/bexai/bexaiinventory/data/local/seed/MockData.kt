@@ -150,30 +150,35 @@ object MockData {
         else      -> MetricasJornadaEntity(codigo, 0, 0, 0, 0, 0)     // bodega / gerencia
     }
 
-    private fun tarea(codigo: String, titulo: String, detalle: String, accion: AccionTarea, tipo: TipoTarea) =
-        TareaEntity(operadorCodigo = codigo, titulo = titulo, detalle = detalle, accion = accion, tipo = tipo)
+    private fun tarea(
+        codigo: String, titulo: String, detalle: String,
+        accion: AccionTarea, tipo: TipoTarea, pasillo: String? = null
+    ) = TareaEntity(
+        operadorCodigo = codigo, titulo = titulo, detalle = detalle,
+        accion = accion, tipo = tipo, pasillo = pasillo
+    )
 
     fun tareasIniciales(codigo: String): List<TareaEntity> = when (codigo) {
         "OP-1001" -> listOf(
-            tarea(codigo, "Conteo Pasillo: C-03", "42 / 60 SKUs verificados", AccionTarea.CONTINUAR, TipoTarea.CONTEO),
-            tarea(codigo, "Recontar Lote: #B892", "Discrepancia detectada (-3 u.)", AccionTarea.REVISAR, TipoTarea.RECONTEO),
+            tarea(codigo, "Conteo Pasillo: B-04", "0 / 1 SKUs verificados", AccionTarea.INICIAR, TipoTarea.CONTEO, "B-04"),
+            tarea(codigo, "Recontar Lote: #B892", "Discrepancia detectada (-3 u.)", AccionTarea.REVISAR, TipoTarea.RECONTEO, "B-02"),
             tarea(codigo, "Recepción Pallet MP-104", "Muelle 2 · En espera de escaneo", AccionTarea.INICIAR, TipoTarea.RECEPCION)
         )
         "OP-1004" -> listOf(
-            tarea(codigo, "Conteo Pasillo: B-04", "31 / 45 SKUs verificados", AccionTarea.CONTINUAR, TipoTarea.CONTEO),
-            tarea(codigo, "Revisar Lote: #D207", "7 SKUs pendientes de revisión", AccionTarea.REVISAR, TipoTarea.RECONTEO),
+            tarea(codigo, "Conteo Pasillo: A-12", "0 / 1 SKUs verificados", AccionTarea.INICIAR, TipoTarea.CONTEO, "A-12"),
+            tarea(codigo, "Revisar Lote: #D207", "1 SKU pendiente de revisión", AccionTarea.REVISAR, TipoTarea.RECONTEO, "B-04"),
             tarea(codigo, "Recepción Pallet MP-210", "Muelle 1 · En espera de escaneo", AccionTarea.INICIAR, TipoTarea.RECEPCION)
         )
         "OP-1005" -> listOf(
-            tarea(codigo, "Conteo Pasillo: A-02", "9 / 30 SKUs verificados", AccionTarea.CONTINUAR, TipoTarea.CONTEO),
-            tarea(codigo, "Recontar Lote: #F118", "Discrepancia detectada (-1 u.)", AccionTarea.REVISAR, TipoTarea.RECONTEO)
+            tarea(codigo, "Conteo Pasillo: B-02", "0 / 1 SKUs verificados", AccionTarea.INICIAR, TipoTarea.CONTEO, "B-02"),
+            tarea(codigo, "Recontar Lote: #F118", "Discrepancia detectada (-1 u.)", AccionTarea.REVISAR, TipoTarea.RECONTEO, "A-12")
         )
         "OP-1007" -> listOf(
-            tarea(codigo, "Conteo Pasillo: D-01", "0 / 38 SKUs verificados", AccionTarea.INICIAR, TipoTarea.CONTEO),
-            tarea(codigo, "Conteo Pasillo: D-02", "0 / 52 SKUs verificados", AccionTarea.INICIAR, TipoTarea.CONTEO),
+            tarea(codigo, "Conteo Pasillo: A-12", "0 / 1 SKUs verificados", AccionTarea.INICIAR, TipoTarea.CONTEO, "A-12"),
+            tarea(codigo, "Conteo Pasillo: B-02", "0 / 1 SKUs verificados", AccionTarea.INICIAR, TipoTarea.CONTEO, "B-02"),
             tarea(codigo, "Recepción Pallet MP-305", "Muelle 3 · En espera de escaneo", AccionTarea.INICIAR, TipoTarea.RECEPCION)
         )
-        else -> emptyList()   // bodega / gerencia no tienen tareas de terreno
+        else -> emptyList()
     }
 
     val conteosIniciales = listOf(

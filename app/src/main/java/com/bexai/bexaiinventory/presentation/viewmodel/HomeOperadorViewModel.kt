@@ -29,6 +29,10 @@ class HomeOperadorViewModel(
     private val db = AppDataBase.getDatabase(application)
     private val repository = HomeOperadorRepository(db.metricasJornadaDao(), db.tareaDao())
 
+    fun iniciarTarea(id: Int){
+        viewModelScope.launch { repository.inicar(id) }
+    }
+
     val uiState: StateFlow<HomeOperadorUiState> = combine(
         repository.metricas(codigo),
         repository.tareas(codigo)

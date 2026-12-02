@@ -45,6 +45,13 @@ fun ConteoScreen(
     // No se si quieres se deja como conteo parcial (contadosEnLista > 0) --> seria eso en vez de == lista.size
     val conteoCompleto = lista.isNotEmpty() && contadosEnLista == lista.size
 
+    val tituloTopBar = when {
+        viewModel.esReconteo -> "Reconteo - ${state.pasillo}"
+        viewModel.vinculadoATarea -> "Conteo - ${state.pasillo}"
+        else -> "Conteo y rectificación"
+    }
+
+
     Column(Modifier.fillMaxSize()) {
         TopBar(subtitle = "Conteo y rectificación")
 
@@ -53,16 +60,18 @@ fun ConteoScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             // chips de pasillo
-            Row(
-                modifier = Modifier.horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                state.pasillos.forEach { pasillo ->
-                    FilterChip(
-                        selected = state.pasillo == pasillo,
-                        onClick = { viewModel.onPasilloChange(pasillo) },
-                        label = { Text(pasillo) }
-                    )
+            if (!viewModel.vinculadoATarea) {
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    state.pasillos.forEach { pasillo ->
+                        FilterChip(
+                            selected = state.pasillo == pasillo,
+                            onClick = { viewModel.onPasilloChange(pasillo) },
+                            label = { Text(pasillo) }
+                        )
+                    }
                 }
             }
 

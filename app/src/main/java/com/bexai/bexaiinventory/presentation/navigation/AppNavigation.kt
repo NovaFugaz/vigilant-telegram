@@ -1,5 +1,6 @@
 package com.bexai.bexaiinventory.presentation.navigation
 
+import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 import androidx.navigation.NavType
@@ -8,6 +9,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.bexai.bexaiinventory.domain.model.Rol
+import com.bexai.bexaiinventory.domain.model.TipoTarea
 import com.bexai.bexaiinventory.presentation.ui.view.BodegaMainScreen
 import com.bexai.bexaiinventory.presentation.ui.view.BusquedaManualScreen
 import com.bexai.bexaiinventory.presentation.ui.view.ConteoScreen
@@ -25,20 +27,28 @@ object Rutas {
     const val HOME_TERRENO = "home_terreno/{codigo}"
     const val HOME_BODEGA = "home_bodega/{codigo}"
     const val HOME_GERENCIA = "home_gerencia/{codigo}"
-    const val SCANNER = "scanner"
-    fun seleccion(codigo: String) = "seleccion/$codigo"
     const val BUSQUEDA = "busqueda"
-    const val CONTEO = "conteo"
 
-    // Gerencia no pasa por jornada
+    // Rutas unificadas con parámetros opcionales
+    const val SCANNER_ROUTE = "scanner?tareaId={tareaId}"
+    const val CONTEO_ROUTE = "conteo?tareaId={tareaId}&pasillo={pasillo}&modo={modo}"
+
+    fun seleccion(codigo: String) = "seleccion/${Uri.encode(codigo)}"
+
+    fun scanner(tareaId: Int = -1) = "scanner?tareaId=$tareaId"
+
+    fun conteo(tareaId: Int = -1, pasillo: String? = null, modo: String = "CONTEO") =
+        "conteo?tareaId=$tareaId&pasillo=${Uri.encode(pasillo.orEmpty())}&modo=$modo"
+
     fun requiereJornada(rol: Rol) = rol != Rol.GERENCIA
 
-    // Cada rol tiene su pantalla principal
-    // en el caso de gerencia va al tablero, bodega y terreno pensare en algo
-    fun inicioPara(rol: Rol, codigo: String) = when (rol) {
-        Rol.TERRENO -> "home_terreno/$codigo"
-        Rol.BODEGA -> "home_bodega/$codigo"
-        Rol.GERENCIA -> "home_gerencia/$codigo"
+    fun inicioPara(rol: Rol, codigo: String): String {
+        val safeCodigo = Uri.encode(codigo)
+        return when (rol) {
+            Rol.TERRENO -> "home_terreno/$safeCodigo"
+            Rol.BODEGA -> "home_bodega/$safeCodigo"
+            Rol.GERENCIA -> "home_gerencia/$safeCodigo"
+        }
     }
 }
 
@@ -54,8 +64,9 @@ fun AppNavigation() {
     }
 
     NavHost(navController = navController, startDestination = Rutas.SPLASH) {
-
-        composable(Rutas.SPLASH) { splashScreen(navController) }
+        composable(Rutas.SPLASH) {
+            splashScreen(navController)
+        }
 
         composable(Rutas.LOGIN) {
             LoginScreen(
@@ -85,13 +96,21 @@ fun AppNavigation() {
             )
         }
 
-        // Operador (el que tiene cámara)
+        // Operador (con cámara)
         composable(Rutas.HOME_TERRENO, arguments = argCodigo) {
             MainScreen(
                 onSinJornada = { cerrarSesion(navController) },
-                onAbrirEscaner = { navController.navigate(Rutas.SCANNER) },
+                onAbrirEscaner = { navController.navigate(Rutas.scanner()) },
                 onAbrirBusqueda = { navController.navigate(Rutas.BUSQUEDA) },
-                onAbrirConteo = { navController.navigate(Rutas.CONTEO) }
+                onAbrirConteo = { navController.navigate(Rutas.conteo()) },
+                onAbrirTarea = { tarea ->
+                    when (tarea.tipo) {
+                        TipoTarea.CONTEO, TipoTarea.RECONTEO -> navController.navigate(
+                            Rutas.conteo(tarea.id, tarea.pasillo, tarea.tipo.name)
+                        )
+                        TipoTarea.RECEPCION -> navController.navigate(Rutas.scanner(tarea.id))
+                    }
+                }
             )
         }
 
@@ -99,29 +118,42 @@ fun AppNavigation() {
         composable(Rutas.HOME_BODEGA, arguments = argCodigo) {
             BodegaMainScreen(
                 onSinJornada = { cerrarSesion(navController) },
-                onAbrirEscaner = { navController.navigate(Rutas.SCANNER) }
+                onAbrirEscaner = { navController.navigate(Rutas.scanner()) }
             )
         }
 
         // Gerencia (sin jornada)
         composable(Rutas.HOME_GERENCIA, arguments = argCodigo) {
-            GerenciaMainScreen(onCerrarSesion = { cerrarSesion(navController) })
+            GerenciaMainScreen(
+                onCerrarSesion = { cerrarSesion(navController) }
+            )
         }
 
-        // Scanner
-        composable(Rutas.SCANNER) {
-            ScannerScreen()
+        // Scanner (unificado)
+        composable(
+            route = Rutas.SCANNER_ROUTE,
+            arguments = listOf(
+                navArgument("tareaId") { type = NavType.IntType; defaultValue = -1 }
+            )
+        ) {
+            ScannerScreen(onVolver = { navController.popBackStack() })
         }
 
-        // BUSQUEDA
-        composable(Rutas.BUSQUEDA) {
-            BusquedaManualScreen(onVolver = { navController.popBackStack() })
-        }
-
-        // CONTEO
-        composable(Rutas.CONTEO) {
+        // Conteo (unificado)
+        composable(
+            route = Rutas.CONTEO_ROUTE,
+            arguments = listOf(
+                navArgument("tareaId") { type = NavType.IntType; defaultValue = -1 },
+                navArgument("pasillo") { type = NavType.StringType; nullable = true; defaultValue = null },
+                navArgument("modo") { type = NavType.StringType; defaultValue = "CONTEO" }
+            )
+        ) {
             ConteoScreen(onVolver = { navController.popBackStack() })
         }
 
+        // Búsqueda manual
+        composable(Rutas.BUSQUEDA) {
+            BusquedaManualScreen(onVolver = { navController.popBackStack() })
+        }
     }
 }

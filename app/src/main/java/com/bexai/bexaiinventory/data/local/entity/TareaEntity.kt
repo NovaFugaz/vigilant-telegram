@@ -12,5 +12,7 @@ data class TareaEntity(
     val titulo: String,
     val detalle: String,
     val accion: AccionTarea,
-    val tipo: TipoTarea
+    val tipo: TipoTarea,
+    val pasillo: String? = null,
+    val completada: Boolean = false
 )

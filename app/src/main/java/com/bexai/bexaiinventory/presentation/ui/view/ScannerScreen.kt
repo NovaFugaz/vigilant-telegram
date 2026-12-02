@@ -16,6 +16,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -40,6 +41,7 @@ import com.bexai.bexaiinventory.presentation.viewmodel.ScannerViewModel
 // te pasaste nacchi, al menos ira bien grupalmente
 @Composable
 fun ScannerScreen(
+    onVolver: () -> Unit = {},
     viewModel: ScannerViewModel = viewModel()
 ) {
     val context = LocalContext.current
@@ -146,6 +148,16 @@ fun ScannerScreen(
                             enabled = uiState.productoEncontrado != null
                         ) {
                             Text("Rectificar conteo")
+                        }
+
+                        if (viewModel.esRecepcion) {
+                            Spacer(modifier = Modifier.height(8.dp))
+                            OutlinedButton(
+                                onClick = { viewModel.finalizarRecepcion(onVolver) },
+                                modifier = Modifier.fillMaxWidth()
+                            ) {
+                                Text("Finalizar recepción")
+                            }
                         }
                     }
                 }

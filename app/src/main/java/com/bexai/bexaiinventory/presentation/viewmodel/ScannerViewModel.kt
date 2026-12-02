@@ -2,11 +2,13 @@ package com.bexai.bexaiinventory.presentation.viewmodel
 
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import com.bexai.bexaiinventory.data.local.AppDataBase
 import com.bexai.bexaiinventory.data.local.entity.ProductoEntity
 import com.bexai.bexaiinventory.data.repository.ProductoRepository
 import com.bexai.bexaiinventory.domain.model.Producto
+import com.bexai.bexaiinventory.domain.repository.HomeOperadorRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -21,8 +23,23 @@ data class ScannerUiState(
     val mensajeExito: String? = null
 )
 
-class ScannerViewModel(application: Application) : AndroidViewModel(application) {
+class ScannerViewModel(
+    application: Application,
+    savedStateHandle: SavedStateHandle) : AndroidViewModel(application) {
 
+    private val tareaId: Int = savedStateHandle["tareaId"] ?: -1
+    val esRecepcion: Boolean = tareaId != -1
+
+    private val tareasRepo = AppDataBase.getDatabase(application).let {
+        HomeOperadorRepository(it.metricasJornadaDao(), it.tareaDao())
+    }
+
+    fun finalizarRecepcion(onListo: () -> Unit) {
+        viewModelScope.launch {
+            tareasRepo.completar(tareaId)
+            onListo()
+        }
+    }
     private val repository = ProductoRepository(
         AppDataBase.getDatabase(application).productoDao()
     )

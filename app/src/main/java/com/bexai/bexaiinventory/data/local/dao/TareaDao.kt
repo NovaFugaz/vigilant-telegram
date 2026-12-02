@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface TareaDao {
 
-    @Query("SELECT * FROM tareas WHERE operadorCodigo = :codigo ORDER BY id")
+    @Query("SELECT * FROM tareas WHERE operadorCodigo = :codigo AND completada = 0 ORDER BY id")
     fun obtenerPorOperador(codigo: String): Flow<List<TareaEntity>>
 
     @Query("SELECT COUNT(*) FROM tareas WHERE operadorCodigo = :codigo")
@@ -18,4 +18,17 @@ interface TareaDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertar(tareas: List<TareaEntity>)
+
+    // tareas
+    @Insert
+    suspend fun insertarUna(tareaDao: TareaEntity)
+
+    @Query("UPDATE tareas SET completada = 1 WHERE id = :id")
+    suspend fun completar(id: Int)
+
+    @Query("UPDATE tareas SET accion = 'CONTINUAR' WHERE id = :id AND accion = 'INICIAR'")
+    suspend fun marcarEnCurso(id: Int)
+
+    @Query("DELETE FROM tareas WHERE id = :id")
+    suspend fun eliminar(id: Int)
 }
