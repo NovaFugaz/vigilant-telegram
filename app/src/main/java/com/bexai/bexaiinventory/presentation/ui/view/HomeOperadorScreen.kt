@@ -3,20 +3,24 @@ package com.bexai.bexaiinventory.presentation.ui.view
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Keyboard
 import androidx.compose.material.icons.filled.Tune
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bexai.bexaiinventory.domain.model.Tarea
 import com.bexai.bexaiinventory.presentation.ui.components.AccesoRapidoCard
@@ -26,6 +30,8 @@ import com.bexai.bexaiinventory.presentation.ui.components.SeccionTitulo
 import com.bexai.bexaiinventory.presentation.ui.components.TareaCard
 import com.bexai.bexaiinventory.presentation.viewmodel.HomeOperadorViewModel
 import com.bexai.bexaiinventory.domain.model.TipoTarea
+import com.bexai.bexaiinventory.presentation.ui.components.BranchSelectorCard
+import com.bexai.bexaiinventory.presentation.ui.components.SyncStatusCard
 
 @Composable
 fun HomeOperadorScreen(
@@ -51,6 +57,9 @@ fun HomeOperadorScreen(
     ) {
         // MÉTRICAS
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            BranchSelectorCard(sucursalNombre = "Bodega Central Pudahuel")
+            Spacer(modifier = Modifier.height(12.dp))
+
             SeccionTitulo("Métricas de la jornada")
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 MetricasCard("Contados", "${m.contados}", Modifier.weight(1f))
@@ -96,8 +105,23 @@ fun HomeOperadorScreen(
         // TAREAS
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SeccionTitulo("Tareas asignadas del turno")
+
+            SyncStatusCard(
+                ultimaSincronizacion = state.syncInfo.ultimaSincronizacion,
+                estaSincronizando = state.syncInfo.isSincronizando,
+                onSyncClick = { viewModel.refrescarTareas() }
+            )
+
+            if (state.syncInfo.mensajeEstado.isNotBlank()){
+                Text(
+                    text = state.syncInfo.mensajeEstado,
+                    fontSize = 12.sp,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+
             if (state.tareas.isEmpty()) {
-                Text("No tienes tareas pendientes 🎉")
+                Text("No tienes tareas pendientes")
             }
             state.tareas.forEach { tarea ->
                 TareaCard(tarea = tarea, onClick = {

@@ -12,26 +12,30 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.bexai.bexaiinventory.presentation.ui.components.TopBar
+import com.bexai.bexaiinventory.presentation.ui.navigation.FichaRoute
 import com.bexai.bexaiinventory.presentation.ui.navigation.TabItem
 
 @Composable
 fun RoleScaffold(
-    tabs: List<TabItem>, // lista de pestañas
-    topBarActions: @Composable RowScope.() -> Unit, // para pasar botones o acciones al topbar
+    tabs: List<TabItem>,                              // lista de pestañas
+    topBarActions: @Composable RowScope.() -> Unit,   // botones del topbar
     info: String? = null,
+    navController: NavHostController = rememberNavController(),  // para navegar desde el contenido
+    extraRoutes: NavGraphBuilder.() -> Unit = {},                // ficha
     content: @Composable (String) -> Unit = { route -> UnderConstructionScreen(title = route) }
 ) {
-    val navController = rememberNavController()
     val currentRoute = navController.currentBackStackEntryAsState().value?.destination?.route
-    val titulo = tabs.find { it.route == currentRoute }?.title ?: tabs.first().title
+    val titulo = tabs.find { it.route == currentRoute }?.title
+        ?: if (currentRoute == FichaRoute.ROUTE) "Ficha" else tabs.first().title
 
     Scaffold(
-        // pasamos al tob pasando el subtitulo y la accion
         topBar = { TopBar(subtitle = titulo, actions = topBarActions) },
         bottomBar = {
             NavigationBar {
@@ -45,7 +49,7 @@ fun RoleScaffold(
                                 navController.navigate(tab.route) {
                                     popUpTo(navController.graph.startDestinationId) {
                                         saveState = true
-                                    } // pero weon iba despues te odio kotlin
+                                    }
                                     launchSingleTop = true
                                     restoreState = true
                                 }
@@ -72,6 +76,7 @@ fun RoleScaffold(
                 tabs.forEach { tab ->
                     composable(tab.route) { content(tab.route) }
                 }
+                extraRoutes()
             }
         }
     }

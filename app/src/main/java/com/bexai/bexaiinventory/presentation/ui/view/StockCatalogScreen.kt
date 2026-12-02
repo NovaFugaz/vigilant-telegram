@@ -32,9 +32,6 @@ fun StockCatalogScreen(
             .padding(16.dp)
     ) {
         // 1. Selector de Sucursal
-        BranchSelectorCard(sucursalNombre = "Bodega Central Pudahuel")
-
-        Spacer(modifier = Modifier.height(12.dp))
 
         // 2. Barra de Búsqueda
         OutlinedTextField(

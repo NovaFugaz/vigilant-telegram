@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bexai.bexaiinventory.domain.model.Producto
 import com.bexai.bexaiinventory.presentation.ui.components.NuevaSolicitudDialog
+import com.bexai.bexaiinventory.presentation.ui.components.PrimaryButton
 import com.bexai.bexaiinventory.presentation.viewmodel.SolicitudReposicionViewModel
 
 @Composable
@@ -81,32 +82,30 @@ fun SolicitudReposicionScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Button(
+                PrimaryButton(
+                    text = "Solicitar Reposición",
+                    icon = Icons.Default.Add,
+                    compact = true,
                     onClick = {
                         productoSeleccionadoDialogo = null
                         esAlertaManualDialogo = false
                         mostrarDialogo = true
                     },
                     modifier = Modifier.weight(1f)
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Solicitar Reposición", fontSize = 12.sp)
-                }
+                )
 
-                Button(
+                PrimaryButton(
+                    text = "Alertar Quiebre",
+                    icon = Icons.Default.Warning,
+                    compact = true,
+                    containerColor = MaterialTheme.colorScheme.error,
                     onClick = {
                         productoSeleccionadoDialogo = null
                         esAlertaManualDialogo = true
                         mostrarDialogo = true
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error),
                     modifier = Modifier.weight(1f)
-                ) {
-                    Icon(Icons.Default.Warning, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(modifier = Modifier.width(4.dp))
-                    Text("Alertar Quiebre", fontSize = 12.sp)
-                }
+                )
             }
 
             Spacer(modifier = Modifier.height(16.dp))
@@ -144,16 +143,15 @@ fun SolicitudReposicionScreen(
                                         color = MaterialTheme.colorScheme.error
                                     )
                                 }
-                                Button(
+                                PrimaryButton(
+                                    text = "Solicitar",
+                                    compact = true,
                                     onClick = {
                                         productoSeleccionadoDialogo = prod
                                         esAlertaManualDialogo = false
                                         mostrarDialogo = true
-                                    },
-                                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp)
-                                ) {
-                                    Text("Solicitar", fontSize = 11.sp)
-                                }
+                                    }
+                                )
                             }
                         }
                     }

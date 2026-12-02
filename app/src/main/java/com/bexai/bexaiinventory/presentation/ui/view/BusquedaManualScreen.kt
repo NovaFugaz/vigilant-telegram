@@ -8,6 +8,9 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,7 +49,8 @@ fun BusquedaManualScreen(
             FormTextField(
                 value = state.query,
                 onValueChange = viewModel::onQueryChange,
-                label = "SKU, EAN o nombre"
+                label = "SKU, EAN o nombre",
+                leadingIcon = Icons.Default.Search
             )
 
             SeccionTitulo("${state.filtrados.size} coincidencias")

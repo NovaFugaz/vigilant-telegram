@@ -31,4 +31,10 @@ interface TareaDao {
 
     @Query("DELETE FROM tareas WHERE id = :id")
     suspend fun eliminar(id: Int)
+
+    @Query("SELECT titulo FROM tareas WHERE operadorCodigo = :codigo AND completada = 0")
+    suspend fun titulosPendientes(codigo: String): List<String>
+
+    @Query("DELETE FROM tareas WHERE operadorCodigo = :codigo AND completada = 1")
+    suspend fun eliminarCompletadas(codigo: String)
 }

@@ -245,12 +245,14 @@ fun NuevaSolicitudDialog(
                         Text("Cancelar")
                     }
                     Spacer(modifier = Modifier.width(8.dp))
-                    Button(
+                    PrimaryButton(
+                        text = if (esAlertaManual) "Emitir Alerta" else "Enviar Solicitud",
+                        compact = true,
                         onClick = {
                             val prod = selectedProducto
                             if (prod == null) {
                                 productoError = "Debe seleccionar un producto"
-                                return@Button
+                                return@PrimaryButton
                             }
 
                             if (!esAlertaManual) {
@@ -258,7 +260,14 @@ fun NuevaSolicitudDialog(
                                 if (cant == null || cant <= 0) {
                                     cantidadError = "Ingrese una cantidad válida mayor a 0"
                                 } else {
-                                    onConfirmarSolicitud(prod.sku, prod.nombre, cant, destino, prioridad, observacion)
+                                    onConfirmarSolicitud(
+                                        prod.sku,
+                                        prod.nombre,
+                                        cant,
+                                        destino,
+                                        prioridad,
+                                        observacion
+                                    )
                                     onDismiss()
                                 }
                             } else {
@@ -271,7 +280,8 @@ fun NuevaSolicitudDialog(
                                     esValido = false
                                 }
                                 if (req == null || req <= 0) {
-                                    stockRequeridoError = "Ingrese un stock mínimo requerido mayor a 0"
+                                    stockRequeridoError =
+                                        "Ingrese un stock mínimo requerido mayor a 0"
                                     esValido = false
                                 }
                                 if (ubicacionText.isBlank()) {
@@ -280,14 +290,18 @@ fun NuevaSolicitudDialog(
                                 }
 
                                 if (esValido && actual != null && req != null) {
-                                    onConfirmarAlerta(prod.sku, prod.nombre, actual, req, ubicacionText.trim())
+                                    onConfirmarAlerta(
+                                        prod.sku,
+                                        prod.nombre,
+                                        actual,
+                                        req,
+                                        ubicacionText.trim()
+                                    )
                                     onDismiss()
                                 }
                             }
                         }
-                    ) {
-                        Text(if (esAlertaManual) "Emitir Alerta" else "Enviar Solicitud")
-                    }
+                    )
                 }
             }
         }
