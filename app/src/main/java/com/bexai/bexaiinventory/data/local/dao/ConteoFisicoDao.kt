@@ -47,4 +47,7 @@ interface ConteoFisicoDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertarConteo(conteo: ConteoFisicoEntity)
+
+    @Query("DELETE FROM conteos_fisicos WHERE id = :id")
+    suspend fun eliminarConteo(id: Int)
 }

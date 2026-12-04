@@ -17,7 +17,8 @@ data class DiferenciasBodegaUiState(
     val cargando: Boolean = true,
     val searchQuery: String = "",
     val filtroMotivo: String = "Todos", // "Todos", "Merma / Daño", "Error previo", "Traspaso no registrado"
-    val filtroTipo: String = "Todos" // "Todos", "Faltantes (-)", "Sobrantes (+)"
+    val filtroTipo: String = "Todos", // "Todos", "Faltantes (-)", "Sobrantes (+)"
+    val mensajeNotificacion: String? = null
 ) {
     val descalcesFiltrados: List<DiferenciaStockInfo>
         get() = descalces.filter { item ->
@@ -39,8 +40,10 @@ data class DiferenciasBodegaUiState(
 
 class DiferenciasBodegaViewModel(application: Application) : AndroidViewModel(application) {
 
+    private val db = AppDataBase.getDatabase(application)
     private val repository = DiferenciasRepository(
-        AppDataBase.getDatabase(application).conteoFisicoDao()
+        db.conteoFisicoDao(),
+        db.productoDao()
     )
 
     private val _uiState = MutableStateFlow(DiferenciasBodegaUiState())
@@ -75,5 +78,23 @@ class DiferenciasBodegaViewModel(application: Application) : AndroidViewModel(ap
 
     fun onFiltroTipoChange(tipo: String) {
         _uiState.update { it.copy(filtroTipo = tipo) }
+    }
+
+    fun aprobarAjuste(id: Int, sku: String, nuevoStock: Int) {
+        viewModelScope.launch {
+            repository.aprobarAjuste(id, sku, nuevoStock)
+            _uiState.update { it.copy(mensajeNotificacion = "Ajuste de stock aprobado para $sku") }
+        }
+    }
+
+    fun rechazarAjuste(id: Int) {
+        viewModelScope.launch {
+            repository.rechazarAjuste(id)
+            _uiState.update { it.copy(mensajeNotificacion = "Ajuste de conteo rechazado") }
+        }
+    }
+
+    fun limpiarNotificacion() {
+        _uiState.update { it.copy(mensajeNotificacion = null) }
     }
 }

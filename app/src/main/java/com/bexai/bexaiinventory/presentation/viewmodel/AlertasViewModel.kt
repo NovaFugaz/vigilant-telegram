@@ -28,8 +28,8 @@ class AlertasViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             _uiState.update { it.copy(cargando = true) }
 
-            // 1. Nos aseguramos de tener alertas de prueba en Room
-            repository.seedAlertas()
+            // 1. Nos aseguramos de tener alertas en Room y sincronizar con la API
+            repository.seedAlertas(getApplication())
 
             // 2. Escuchamos las alertas de Room en tiempo real
             repository.obtenerAlertas().collect { lista ->
@@ -49,7 +49,7 @@ class AlertasViewModel(application: Application) : AndroidViewModel(application)
 
     fun atenderAlerta(alertaId: String) {
         viewModelScope.launch {
-            repository.atenderAlerta(alertaId)
+            repository.atenderAlerta(alertaId, getApplication())
         }
     }
 }

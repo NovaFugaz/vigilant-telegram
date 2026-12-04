@@ -126,7 +126,15 @@ fun DiferenciasBodegaScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 items(uiState.descalcesFiltrados, key = { it.id }) { item ->
-                    DiferenciaItemCard(diferenciaInfo = item)
+                    DiferenciaItemCard(
+                        diferenciaInfo = item,
+                        onAprobar = {
+                            viewModel.aprobarAjuste(item.id, item.sku, item.conteoFisico)
+                        },
+                        onRechazar = {
+                            viewModel.rechazarAjuste(item.id)
+                        }
+                    )
                 }
             }
         }

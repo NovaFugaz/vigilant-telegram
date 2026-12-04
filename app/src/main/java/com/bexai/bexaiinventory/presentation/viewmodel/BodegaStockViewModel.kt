@@ -88,4 +88,12 @@ class BodegaStockViewModel(application: Application) : AndroidViewModel(applicat
     fun onEstadoChange(estado: String) {
         _uiState.update { it.copy(selectedEstado = estado) }
     }
+
+    fun resincronizar() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(cargando = true) }
+            repository.syncProductosDesdeApi(getApplication())
+            _uiState.update { it.copy(cargando = false) }
+        }
+    }
 }
