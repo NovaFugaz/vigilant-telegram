@@ -47,7 +47,7 @@ class SolicitudReposicionViewModel(application: Application) : AndroidViewModel(
         viewModelScope.launch {
             _uiState.update { it.copy(cargando = true) }
             repository.seedSolicitudes()
-            productoRepository.seedProductos()
+            productoRepository.seedProductos(getApplication())
 
             // Escuchar solicitudes
             launch {

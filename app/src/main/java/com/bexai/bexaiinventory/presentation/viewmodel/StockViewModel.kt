@@ -34,7 +34,7 @@ class StockViewModel(application : Application) : AndroidViewModel(application) 
             _uiState.update { it.copy(cargando = true) }
 
         // Seedear los datos de prueba en room if needed.
-        repository.seedProductos()
+        repository.seedProductos(getApplication())
 
         repository.obtenerProductos(sucursalId = 1).collect { lista ->
             _uiState.update {

@@ -53,7 +53,7 @@ class LoginViewModel @JvmOverloads constructor(
         viewModelScope.launch {
             _uiState.update { it.copy(cargando = true) }
 
-            val result = repository.login(estado.codigo, estado.pin)
+            val result = repository.login(estado.codigo, estado.pin, getApplication())
             result.fold(
                 onSuccess = { operador ->
                     _uiState.update { it.copy(cargando = false, operador = operador) }

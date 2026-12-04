@@ -1,19 +1,22 @@
 package com.bexai.bexaiinventory.domain.repository
 
+import android.content.Context
 import com.bexai.bexaiinventory.data.local.TokenManager
 import com.bexai.bexaiinventory.data.local.dao.OperadorDao
 import com.bexai.bexaiinventory.data.local.entity.Operador
 import com.bexai.bexaiinventory.data.local.seed.MockData
 import com.bexai.bexaiinventory.data.remote.api.AuthApiService
 import com.bexai.bexaiinventory.data.remote.dto.LoginRequestDto
+import com.bexai.bexaiinventory.di.RepositoryEntryPoint
 import com.bexai.bexaiinventory.domain.model.Rol
 import com.bexai.bexaiinventory.domain.model.Turno
+import dagger.hilt.android.EntryPointAccessors
 import javax.inject.Inject
 
 class OperadorRepository @Inject constructor(
     private val dao: OperadorDao,
-    private val authApiService: AuthApiService? = null,
-    private val tokenManager: TokenManager? = null
+    private var authApiService: AuthApiService? = null,
+    private var tokenManager: TokenManager? = null
 ) {
 
     suspend fun datitos() {
@@ -24,16 +27,26 @@ class OperadorRepository @Inject constructor(
 
     suspend fun find(codigo: String): Operador? = dao.findByCode(codigo)
 
-    suspend fun login(codigo: String, pin: String): Result<Operador> {
-        val api = authApiService
+    suspend fun login(codigo: String, pin: String, context: Context? = null): Result<Operador> {
+        val api = authApiService ?: context?.let {
+            try {
+                EntryPointAccessors.fromApplication(it.applicationContext, RepositoryEntryPoint::class.java).authApiService()
+            } catch (_: Exception) { null }
+        }
+        val tm = tokenManager ?: context?.let {
+            try {
+                EntryPointAccessors.fromApplication(it.applicationContext, RepositoryEntryPoint::class.java).tokenManager()
+            } catch (_: Exception) { null }
+        }
+
         if (api != null) {
             try {
                 val response = api.login(LoginRequestDto(codigo, pin))
                 if (response.isSuccessful && response.body() != null) {
                     val dto = response.body()!!
                     val token = dto.token
-                    if (!token.isNullOrBlank() && tokenManager != null) {
-                        tokenManager.saveToken(token)
+                    if (!token.isNullOrBlank() && tm != null) {
+                        tm.saveToken(token)
                     }
                     val rolParsed = parseRol(dto.rol)
                     val turnoParsed = parseTurno(dto.turno)
@@ -52,7 +65,7 @@ class OperadorRepository @Inject constructor(
                     return Result.success(operador)
                 }
             } catch (_: Exception) {
-                // Fallback a base de datos local en caso de error de red
+                // Fallback local
             }
         }
 

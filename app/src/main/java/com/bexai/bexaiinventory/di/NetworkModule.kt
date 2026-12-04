@@ -64,4 +64,10 @@ object NetworkModule {
     fun provideInventoryApiService(retrofit: Retrofit): InventoryApiService {
         return retrofit.create(InventoryApiService::class.java)
     }
+
+    @Provides
+    @Singleton
+    fun provideReporteApiService(retrofit: Retrofit): com.bexai.bexaiinventory.data.remote.api.ReporteApiService {
+        return retrofit.create(com.bexai.bexaiinventory.data.remote.api.ReporteApiService::class.java)
+    }
 }

@@ -65,7 +65,7 @@ class BodegaStockViewModel(application: Application) : AndroidViewModel(applicat
     private fun cargarDatos() {
         viewModelScope.launch {
             _uiState.update { it.copy(cargando = true) }
-            repository.seedProductos()
+            repository.seedProductos(getApplication())
             repository.obtenerProductos(sucursalId = 1).collect { lista ->
                 _uiState.update {
                     it.copy(

@@ -22,7 +22,7 @@ class InventarioViewModel(application: Application) : AndroidViewModel(applicati
 
     init {
         viewModelScope.launch {
-            repository.seedProductos()
+            repository.seedProductos(getApplication())
             repository.obtenerProductos(sucursalId = 1).collect { lista ->
                 _uiState.update { it.copy(productos = lista, cargando = false) }
             }
