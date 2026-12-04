@@ -34,7 +34,7 @@ class StockViewModel(application : Application) : AndroidViewModel(application) 
             _uiState.update { it.copy(cargando = true) }
 
         // Seedear los datos de prueba en room if needed.
-        repository.seedProductos()
+        repository.seedProductos(getApplication())
 
         repository.obtenerProductos(sucursalId = 1).collect { lista ->
             _uiState.update {
@@ -57,15 +57,25 @@ class StockViewModel(application : Application) : AndroidViewModel(application) 
 
     @OptIn(ExperimentalTime::class)
     fun actualizarSincronizacion() {
-        val ahora = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
-        _uiState.update {
-            it.copy(
-                syncInfo = SyncInfo(
-                    ultimaSincronizacion = ahora,
-                    isSincronizando = false,
-                    mensajeEstado = "Sincronización Exitosa"
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    syncInfo = it.syncInfo.copy(isSincronizando = true, mensajeEstado = "Sincronizando...")
                 )
-            )
+            }
+
+            val result = repository.syncProductosDesdeApi(getApplication())
+            val ahora = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
+
+            _uiState.update {
+                it.copy(
+                    syncInfo = SyncInfo(
+                        ultimaSincronizacion = ahora,
+                        isSincronizando = false,
+                        mensajeEstado = if (result.isSuccess) "Sincronización Exitosa" else "Fallo al sincronizar (modo local activo)"
+                    )
+                )
+            }
         }
     }
 }

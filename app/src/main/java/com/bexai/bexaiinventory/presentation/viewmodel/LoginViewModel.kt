@@ -6,7 +6,6 @@ import androidx.lifecycle.viewModelScope
 import com.bexai.bexaiinventory.data.local.AppDataBase
 import com.bexai.bexaiinventory.domain.model.LoginModel
 import com.bexai.bexaiinventory.domain.repository.OperadorRepository
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -53,17 +52,21 @@ class LoginViewModel @JvmOverloads constructor(
 
         viewModelScope.launch {
             _uiState.update { it.copy(cargando = true) }
-            delay(2500)
 
-            val operador = repository.find(estado.codigo)
-            when {
-                operador == null ->
-                    _uiState.update { it.copy(cargando = false, codigoError = "Operador no encontrado") }
-                operador.pin != estado.pin ->
-                    _uiState.update { it.copy(cargando = false, pinError = "PIN incorrecto") }
-                else ->
+            val result = repository.login(estado.codigo, estado.pin, getApplication())
+            result.fold(
+                onSuccess = { operador ->
                     _uiState.update { it.copy(cargando = false, operador = operador) }
-            }
+                },
+                onFailure = { error ->
+                    val mensaje = error.message ?: "Error al iniciar sesión"
+                    if (mensaje.contains("PIN", ignoreCase = true)) {
+                        _uiState.update { it.copy(cargando = false, pinError = mensaje) }
+                    } else {
+                        _uiState.update { it.copy(cargando = false, codigoError = mensaje) }
+                    }
+                }
+            )
         }
     }
 }

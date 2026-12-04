@@ -7,10 +7,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +27,9 @@ import com.bexai.bexaiinventory.data.local.dao.DiferenciaStockInfo
 
 @Composable
 fun DiferenciaItemCard(
-    diferenciaInfo: DiferenciaStockInfo
+    diferenciaInfo: DiferenciaStockInfo,
+    onAprobar: () -> Unit = {},
+    onRechazar: () -> Unit = {}
 ) {
     val esFaltante = diferenciaInfo.diferencia < 0
 
@@ -124,6 +129,29 @@ fun DiferenciaItemCard(
                         fontSize = 11.sp,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+
+            // Botones de acción para el Jefe de Bodega
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                OutlinedButton(
+                    onClick = onRechazar,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Rechazar")
+                }
+
+                Button(
+                    onClick = onAprobar,
+                    modifier = Modifier.weight(1f),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF16A34A))
+                ) {
+                    Text("Aprobar Ajuste", color = Color.White)
                 }
             }
         }

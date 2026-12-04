@@ -43,28 +43,29 @@ class GerenciaViewModel(application: Application) : AndroidViewModel(application
     }
 
     private fun cargarDatos() {
+        val app = getApplication<Application>()
         viewModelScope.launch {
             _uiState.update { it.copy(cargando = true) }
 
-            repository.obtenerSummaryGerencial().collect { summary ->
+            repository.obtenerSummaryGerencial(app).collect { summary ->
                 _uiState.update { it.copy(summary = summary) }
             }
         }
 
         viewModelScope.launch {
-            repository.obtenerCapacidadCentros().collect { capacidades ->
+            repository.obtenerCapacidadCentros(app).collect { capacidades ->
                 _uiState.update { it.copy(capacidades = capacidades) }
             }
         }
 
         viewModelScope.launch {
-            repository.obtenerReporteTiendas().collect { tiendas ->
+            repository.obtenerReporteTiendas(app).collect { tiendas ->
                 _uiState.update { it.copy(tiendasReportes = tiendas, cargando = false) }
             }
         }
 
         viewModelScope.launch {
-            repository.obtenerBalanceAnioVsMes().collect { balance ->
+            repository.obtenerBalanceAnioVsMes(app).collect { balance ->
                 _uiState.update { it.copy(balance = balance) }
             }
         }
@@ -83,16 +84,16 @@ class GerenciaViewModel(application: Application) : AndroidViewModel(application
             _uiState.update { it.copy(cargando = true) }
             kotlinx.coroutines.delay(600) // Simular latencia
 
-            repository.obtenerSummaryGerencial().collect { summary ->
+            repository.obtenerSummaryGerencial(context).collect { summary ->
                 _uiState.update { it.copy(summary = summary) }
             }
-            repository.obtenerCapacidadCentros().collect { capacidades ->
+            repository.obtenerCapacidadCentros(context).collect { capacidades ->
                 _uiState.update { it.copy(capacidades = capacidades) }
             }
-            repository.obtenerReporteTiendas().collect { tiendas ->
+            repository.obtenerReporteTiendas(context).collect { tiendas ->
                 _uiState.update { it.copy(tiendasReportes = tiendas, cargando = false) }
             }
-            repository.obtenerBalanceAnioVsMes().collect { balance ->
+            repository.obtenerBalanceAnioVsMes(context).collect { balance ->
                 _uiState.update { it.copy(balance = balance) }
             }
 

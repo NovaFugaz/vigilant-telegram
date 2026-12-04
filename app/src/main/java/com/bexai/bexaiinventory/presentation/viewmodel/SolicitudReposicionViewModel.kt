@@ -46,8 +46,8 @@ class SolicitudReposicionViewModel(application: Application) : AndroidViewModel(
     private fun cargarDatos() {
         viewModelScope.launch {
             _uiState.update { it.copy(cargando = true) }
-            repository.seedSolicitudes()
-            productoRepository.seedProductos()
+            repository.seedSolicitudes(getApplication())
+            productoRepository.seedProductos(getApplication())
 
             // Escuchar solicitudes
             launch {
@@ -95,7 +95,7 @@ class SolicitudReposicionViewModel(application: Application) : AndroidViewModel(
                 fechaIso = fechaIso,
                 sucursalId = 1
             )
-            repository.emitirSolicitud(solicitud)
+            repository.emitirSolicitud(solicitud, getApplication())
             _uiState.update { it.copy(mensajeExito = "Solicitud de reposición registrada para $sku") }
         }
     }
@@ -128,7 +128,7 @@ class SolicitudReposicionViewModel(application: Application) : AndroidViewModel(
                 atendida = false
             )
 
-            repository.emitirAlertaManual(alerta)
+            repository.emitirAlertaManual(alerta, getApplication())
             _uiState.update { it.copy(mensajeExito = "Alerta de quiebre inminente emitida a gerencia para $nombreProducto") }
         }
     }

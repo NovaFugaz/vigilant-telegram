@@ -86,6 +86,12 @@ dependencies {
     implementation(libs.androidx.camera.view)
     implementation(libs.androidx.camera.mlkit.vision)
 
+    // Red (Retrofit & OkHttp)
+    implementation(libs.retrofit)
+    implementation(libs.retrofit.converter.gson)
+    implementation(libs.okhttp)
+    implementation(libs.okhttp.logging.interceptor)
+
     //Fecha-Hora
     implementation(libs.kotlinx.datetime)
     implementation(libs.kotlinx.coroutines.android)
