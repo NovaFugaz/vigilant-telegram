@@ -1,5 +1,7 @@
 package com.bexai.bexaiinventory.presentation.ui.view
 
+import com.bexai.bexaiinventory.R
+import com.bexai.bexaiinventory.presentation.ui.components.AvisoEncargadoDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -29,9 +31,10 @@ import com.bexai.bexaiinventory.presentation.ui.components.PrimaryButton
 import com.bexai.bexaiinventory.presentation.ui.components.SeccionTitulo
 import com.bexai.bexaiinventory.presentation.ui.components.TareaCard
 import com.bexai.bexaiinventory.presentation.viewmodel.HomeOperadorViewModel
-import com.bexai.bexaiinventory.domain.model.TipoTarea
+import com.bexai.bexaiinventory.presentation.ui.components.AvisoEncargadoDialog
 import com.bexai.bexaiinventory.presentation.ui.components.BranchSelectorCard
 import com.bexai.bexaiinventory.presentation.ui.components.SyncStatusCard
+
 
 @Composable
 fun HomeOperadorScreen(
@@ -47,6 +50,14 @@ fun HomeOperadorScreen(
 ) {
     val state by viewModel.uiState.collectAsState()
     val m = state.metricas
+
+    if (state.mostrarAvisoEncargado) {
+        AvisoEncargadoDialog(
+            imagen = R.drawable.aviso_encargado,
+            onDismiss = { viewModel.cerrarAviso() }
+        )
+    }
+
 
     Column(
         modifier = Modifier

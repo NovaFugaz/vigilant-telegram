@@ -27,7 +27,8 @@ import kotlin.time.ExperimentalTime
 data class HomeOperadorUiState(
     val metricas: MetricasJornada = MetricasJornada(),
     val tareas: List<Tarea> = emptyList(),
-    val syncInfo: SyncInfo = SyncInfo(mensajeEstado = "")
+    val syncInfo: SyncInfo = SyncInfo(mensajeEstado = ""),
+    val mostrarAvisoEncargado: Boolean = false
 )
 
 class HomeOperadorViewModel(
@@ -40,12 +41,16 @@ class HomeOperadorViewModel(
 
     private val _syncInfo = MutableStateFlow(SyncInfo(mensajeEstado = ""))
 
+    private val _mostrarAviso = MutableStateFlow(false)
+    private var contadorActualizar = 0
+
     val uiState: StateFlow<HomeOperadorUiState> = combine(
         repository.metricas(codigo),
         repository.tareas(codigo),
-        _syncInfo
-    ) { metricas, tareas, sync ->
-        HomeOperadorUiState(metricas = metricas, tareas = tareas, syncInfo = sync)
+        _syncInfo,
+        _mostrarAviso
+    ) { metricas, tareas, sync, aviso ->
+        HomeOperadorUiState(metricas = metricas, tareas = tareas, syncInfo = sync, mostrarAvisoEncargado = aviso)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeOperadorUiState())
 
     init {
@@ -61,9 +66,15 @@ class HomeOperadorViewModel(
     fun refrescarTareas() {
         if (_syncInfo.value.isSincronizando) return
 
+        contadorActualizar++
+        if (contadorActualizar >= 5) {
+            contadorActualizar = 0
+            _mostrarAviso.value = true
+        }
+
         viewModelScope.launch {
             _syncInfo.update { it.copy(isSincronizando = true, mensajeEstado = "") }
-            delay(1200)
+            delay(1000)
 
             val nuevas = repository.refrescar(codigo)
             val ahora = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
@@ -74,6 +85,10 @@ class HomeOperadorViewModel(
                 mensajeEstado = if (nuevas > 0) "Llegaron $nuevas tareas nuevas" else "Sin novedades"
             )
         }
+    }
+
+    fun cerrarAviso() {
+        _mostrarAviso.value = false
     }
 
     companion object {
