@@ -37,6 +37,7 @@ import com.bexai.bexaiinventory.presentation.ui.components.CameraPreview
 import com.bexai.bexaiinventory.presentation.ui.components.NuevoProductoDialog
 import com.bexai.bexaiinventory.presentation.ui.components.RectificarConteoDialog
 import com.bexai.bexaiinventory.presentation.viewmodel.ScannerViewModel
+import com.bexai.bexaiinventory.util.VibrationHelper
 
 // te pasaste nacchi, al menos ira bien grupalmente
 @Composable
@@ -76,6 +77,9 @@ fun ScannerScreen(
             // Llamamos al componente de preview de la cámara con escáner automático
             CameraPreview(
                 onCodigoEscaneado = { codigoDetectado ->
+                    if (uiState.codigoEscaneado != codigoDetectado) {
+                        VibrationHelper.vibrarConfirmacion(context)
+                    }
                     viewModel.onCodigoEscaneado(codigoDetectado)
                 }
             )
