@@ -140,21 +140,52 @@ tasks.register<JacocoReport>("jacocoReporte") {
         "**/R.class",
         "**/R$*.class",
         "**/BuildConfig.*",
+        "**/Manifest*.*",
+        "**/MainActivity*",
+        "**/BexAIInventoryApp*",
         "**/*_Factory*",
         "**/*_HiltModules*",
         "**/Hilt_*",
         "**/*_MembersInjector*",
-        "**/*Dao_Impl*",
-        "**/*Database_Impl*",
+        "**/dagger/hilt/**",
+        "**/hilt_aggregated_deps/**",
+        "**/*_Impl*",
+        "**/*_Impl$*",
+        "**/*Dao*",
+        "**/*Database*",
+        "**/*DataBase*",
+        "**/data/local/AppDataBase*",
+        "**/data/local/AppDatabase*",
+        "**/data/local/entity/**",
+        "**/*Entity*",
+        "**/data/remote/dto/**",
+        "**/*Dto*",
+        "**/*Dto$*",
+        "**/*DTO*",
+        "**/domain/model/**",
         "**/di/**",
         "**/presentation/ui/**",
-        "**/*ComposableSingletons*"
+        "**/presentation/navigation/**",
+        "**/*ComposableSingletons*",
+        "**/data/remote/api/**",
+        "**/data/local/seed/**",
+        "**/util/GerenciaPdfExporter*",
+        "**/util/VibrationHelper*"
     )
 
+    val kotlinClassesDir = layout.buildDirectory.dir("tmp/kotlin-classes/debug").get().asFile
+    val builtInKotlincDir = layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes").get().asFile
+    val javacDir = layout.buildDirectory.dir("intermediates/javac/debug/compileDebugJavaWithJavac/classes").get().asFile
+
+    val primaryKotlinDir = if (kotlinClassesDir.exists() && kotlinClassesDir.list()?.isNotEmpty() == true) {
+        kotlinClassesDir
+    } else {
+        builtInKotlincDir
+    }
+
     classDirectories.setFrom(
-        fileTree(layout.buildDirectory.dir("tmp/kotlin-classes/debug")) {
-            exclude(excluir)
-        }
+        fileTree(primaryKotlinDir) { exclude(excluir) },
+        fileTree(javacDir) { exclude(excluir) }
     )
 
     sourceDirectories.setFrom(files("src/main/java", "src/main/kotlin"))

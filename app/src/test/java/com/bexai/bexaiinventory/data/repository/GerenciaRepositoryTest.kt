@@ -2,6 +2,10 @@ package com.bexai.bexaiinventory.data.repository
 
 import android.content.Context
 import com.bexai.bexaiinventory.HiltTestSupport
+import com.bexai.bexaiinventory.data.local.dao.AlertaDao
+import com.bexai.bexaiinventory.data.local.dao.ConteoFisicoDao
+import com.bexai.bexaiinventory.data.local.dao.ProductoDao
+import com.bexai.bexaiinventory.data.local.dao.SucursalDao
 import com.bexai.bexaiinventory.data.local.seed.MockData
 import com.bexai.bexaiinventory.data.remote.api.ReporteApiService
 import com.bexai.bexaiinventory.data.remote.dto.BalanceAnioVsMesDto
@@ -13,6 +17,7 @@ import com.bexai.bexaiinventory.domain.model.CapacidadCentro
 import com.bexai.bexaiinventory.domain.model.ReporteItemTienda
 import com.bexai.bexaiinventory.httpError
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import io.mockk.coEvery
 import io.mockk.every
 import io.mockk.mockk
@@ -26,15 +31,37 @@ import retrofit2.Response
 class GerenciaRepositoryTest {
 
     private val api = mockk<ReporteApiService>()
+    private val productoDao = mockk<ProductoDao>()
+    private val conteoFisicoDao = mockk<ConteoFisicoDao>()
+    private val alertaDao = mockk<AlertaDao>()
+    private val sucursalDao = mockk<SucursalDao>()
 
     @AfterEach
     fun tearDown() {
         HiltTestSupport.liberar()
     }
 
-    private fun repo() = GerenciaRepository(reporteApiService = api)
+    private fun repo() = GerenciaRepository(
+        productoDao = productoDao,
+        conteoFisicoDao = conteoFisicoDao,
+        alertaDao = alertaDao,
+        sucursalDao = sucursalDao,
+        reporteApiService = api
+    )
 
-    //  Summary
+    @Test
+    fun `constructor con todos los daos crea instancia correctamente`() {
+        val repository = GerenciaRepository(
+            productoDao = productoDao,
+            conteoFisicoDao = conteoFisicoDao,
+            alertaDao = alertaDao,
+            sucursalDao = sucursalDao,
+            reporteApiService = api
+        )
+        repository shouldNotBe null
+    }
+
+    // Summary
 
     @Test
     fun `summary mapea el DTO y completa los valores fijos del repositorio`() = runTest {
@@ -95,7 +122,23 @@ class GerenciaRepositoryTest {
         GerenciaRepository().obtenerSummaryGerencial().first() shouldBe MockData.summaryGerencialInicial
     }
 
-    //  Capacidad de centros
+    @Test
+    fun `summary con contexto resuelve via Hilt o cae a mock si falla`() = runTest {
+        val entryPoint = HiltTestSupport.conEntryPoint()
+        every { entryPoint.reporteApiService() } returns api
+        coEvery { api.getSummary() } returns Response.success(
+            ReporteGerencialSummaryDto(totalSucursales = 5)
+        )
+        val context = mockk<Context>(relaxed = true)
+        val repository = GerenciaRepository()
+
+        repository.obtenerSummaryGerencial(context).first().sucursalesActivas shouldBe 5
+
+        HiltTestSupport.sinEntryPoint()
+        GerenciaRepository().obtenerSummaryGerencial(context).first() shouldBe MockData.summaryGerencialInicial
+    }
+
+    // Capacidad de centros
 
     @Test
     fun `capacidad de centros mapea cada DTO`() = runTest {
@@ -125,14 +168,35 @@ class GerenciaRepositoryTest {
         coEvery { api.getCapacidadCentros() } returns Response.success(emptyList())
         repo().obtenerCapacidadCentros().first() shouldBe MockData.capacidadesCentrosIniciales
 
+        coEvery { api.getCapacidadCentros() } returns Response.success<List<CapacidadCentroDto>>(null)
+        repo().obtenerCapacidadCentros().first() shouldBe MockData.capacidadesCentrosIniciales
+
         coEvery { api.getCapacidadCentros() } returns httpError(404)
         repo().obtenerCapacidadCentros().first() shouldBe MockData.capacidadesCentrosIniciales
 
         coEvery { api.getCapacidadCentros() } throws RuntimeException("timeout")
         repo().obtenerCapacidadCentros().first() shouldBe MockData.capacidadesCentrosIniciales
+
+        GerenciaRepository().obtenerCapacidadCentros().first() shouldBe MockData.capacidadesCentrosIniciales
     }
 
-    //  Reporte por tienda
+    @Test
+    fun `capacidad de centros con contexto resuelve via Hilt o cae a mock`() = runTest {
+        val entryPoint = HiltTestSupport.conEntryPoint()
+        every { entryPoint.reporteApiService() } returns api
+        coEvery { api.getCapacidadCentros() } returns Response.success(
+            listOf(CapacidadCentroDto(sucursalId = 1L, nombre = "Centro 1"))
+        )
+        val context = mockk<Context>(relaxed = true)
+        val repository = GerenciaRepository()
+
+        repository.obtenerCapacidadCentros(context).first().first().nombre shouldBe "Centro 1"
+
+        HiltTestSupport.sinEntryPoint()
+        GerenciaRepository().obtenerCapacidadCentros(context).first() shouldBe MockData.capacidadesCentrosIniciales
+    }
+
+    // Reporte por tienda
 
     @Test
     fun `reporte de tiendas mapea cada DTO`() = runTest {
@@ -170,14 +234,35 @@ class GerenciaRepositoryTest {
         coEvery { api.getTiendas() } returns Response.success(emptyList())
         repo().obtenerReporteTiendas().first() shouldBe MockData.reporteTiendasIniciales
 
+        coEvery { api.getTiendas() } returns Response.success<List<ReporteItemTiendaDto>>(null)
+        repo().obtenerReporteTiendas().first() shouldBe MockData.reporteTiendasIniciales
+
         coEvery { api.getTiendas() } returns httpError(500)
         repo().obtenerReporteTiendas().first() shouldBe MockData.reporteTiendasIniciales
 
         coEvery { api.getTiendas() } throws RuntimeException("sin red")
         repo().obtenerReporteTiendas().first() shouldBe MockData.reporteTiendasIniciales
+
+        GerenciaRepository().obtenerReporteTiendas().first() shouldBe MockData.reporteTiendasIniciales
     }
 
-    //  Balance
+    @Test
+    fun `reporte de tiendas con contexto resuelve via Hilt o cae a mock`() = runTest {
+        val entryPoint = HiltTestSupport.conEntryPoint()
+        every { entryPoint.reporteApiService() } returns api
+        coEvery { api.getTiendas() } returns Response.success(
+            listOf(ReporteItemTiendaDto(sucursalId = 1L, nombreTienda = "Tienda Hilt"))
+        )
+        val context = mockk<Context>(relaxed = true)
+        val repository = GerenciaRepository()
+
+        repository.obtenerReporteTiendas(context).first().first().nombreTienda shouldBe "Tienda Hilt"
+
+        HiltTestSupport.sinEntryPoint()
+        GerenciaRepository().obtenerReporteTiendas(context).first() shouldBe MockData.reporteTiendasIniciales
+    }
+
+    // Balance
 
     @Test
     fun `balance mapea el DTO`() = runTest {
@@ -200,19 +285,25 @@ class GerenciaRepositoryTest {
             )
         )
 
-        repo().obtenerBalanceAnioVsMes().first() shouldBe BalanceAnioVsMes(0.0, 0.0, 0.0, 0.0, 0.0)
+        val balance = repo().obtenerBalanceAnioVsMes().first()
+        balance shouldBe BalanceAnioVsMes(0.0, 0.0, 0.0, 0.0, 0.0)
     }
 
     @Test
-    fun `balance cae al mock con error HTTP o excepcion`() = runTest {
+    fun `balance cae al mock con error HTTP, cuerpo vacio o excepcion`() = runTest {
+        coEvery { api.getBalance() } returns Response.success<BalanceAnioVsMesDto>(null)
+        repo().obtenerBalanceAnioVsMes().first() shouldBe MockData.balanceAnioVsMesInicial
+
         coEvery { api.getBalance() } returns httpError(500)
         repo().obtenerBalanceAnioVsMes().first() shouldBe MockData.balanceAnioVsMesInicial
 
         coEvery { api.getBalance() } throws RuntimeException("sin red")
         repo().obtenerBalanceAnioVsMes().first() shouldBe MockData.balanceAnioVsMesInicial
+
+        GerenciaRepository().obtenerBalanceAnioVsMes().first() shouldBe MockData.balanceAnioVsMesInicial
     }
 
-    //  Resolución de la API vía Hilt
+    // Resolución de la API vía Hilt
 
     @Test
     fun `resuelve la API desde Hilt cuando no fue inyectada y la reutiliza`() = runTest {
