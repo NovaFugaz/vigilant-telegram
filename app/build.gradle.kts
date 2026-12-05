@@ -173,11 +173,18 @@ tasks.register<JacocoReport>("jacocoReporte") {
         "**/util/VibrationHelper*"
     )
 
-    val kotlincDir = layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes").get().asFile
+    val kotlinClassesDir = layout.buildDirectory.dir("tmp/kotlin-classes/debug").get().asFile
+    val builtInKotlincDir = layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes").get().asFile
     val javacDir = layout.buildDirectory.dir("intermediates/javac/debug/compileDebugJavaWithJavac/classes").get().asFile
 
+    val primaryKotlinDir = if (kotlinClassesDir.exists() && kotlinClassesDir.list()?.isNotEmpty() == true) {
+        kotlinClassesDir
+    } else {
+        builtInKotlincDir
+    }
+
     classDirectories.setFrom(
-        fileTree(kotlincDir) { exclude(excluir) },
+        fileTree(primaryKotlinDir) { exclude(excluir) },
         fileTree(javacDir) { exclude(excluir) }
     )
 
