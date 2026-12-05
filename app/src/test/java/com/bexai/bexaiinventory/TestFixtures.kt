@@ -9,17 +9,21 @@ import com.bexai.bexaiinventory.domain.model.Rol
 import com.bexai.bexaiinventory.domain.model.Turno
 import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Response
+import androidx.lifecycle.SavedStateHandle
+import io.mockk.every
+import io.mockk.mockk
 
 fun productoEntity(
     sku: String = "SKU-1",
     nombre: String = "Producto $sku",
     stock: Int = 10,
     minimo: Int = 5,
-    sucursalId: Int = 1
+    sucursalId: Int = 1,
+    pasillo: String = "P-01"
 ) = ProductoEntity(
     sku = sku, ean13 = "EAN-$sku", nombre = nombre, descripcion = "desc",
     stockTienda = stock, stockMinimo = minimo, unidadMedida = "UN", valor = 1000,
-    pasillo = "P-01", estante = "E-01", nivel = "N-01", zona = "Z-01", sucursalId = sucursalId
+    pasillo = pasillo, estante = "E-01", nivel = "N-01", zona = "Z-01", sucursalId = sucursalId
 )
 
 fun alertaEntity(id: String = "A-1", severidad: String = "QUIEBRE_CRITICO", atendida: Boolean = false) =
@@ -40,3 +44,9 @@ fun diferencia(
 )
 
 fun <T> httpError(code: Int = 500): Response<T> = Response.error(code, "".toResponseBody(null))
+
+fun savedState(vararg valores: Pair<String, Any?>): SavedStateHandle {
+    val handle = mockk<SavedStateHandle>()
+    valores.forEach { (clave, valor) -> every { handle.get<Any?>(clave) } returns valor }
+    return handle
+}
