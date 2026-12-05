@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.ksp)
     alias(libs.plugins.hilt)
+    jacoco
 }
 
 android {
@@ -22,6 +23,9 @@ android {
     }
 
     buildTypes {
+        debug {
+            enableUnitTestCoverage = true
+        }
         release {
             optimization {
                 enable = true
@@ -96,7 +100,7 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.okhttp.logging.interceptor)
 
-    //Fecha-Hora
+    // Fecha-Hora
     implementation(libs.kotlinx.datetime)
     implementation(libs.kotlinx.coroutines.android)
 
@@ -118,4 +122,46 @@ dependencies {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+    extensions.configure<JacocoTaskExtension> {
+        isIncludeNoLocationClasses = true
+        excludes = listOf("jdk.internal.*")
+    }
+}
+
+tasks.register<JacocoReport>("jacocoReporte") {
+    dependsOn("testDebugUnitTest")
+
+    reports {
+        html.required.set(true)
+        xml.required.set(true)
+    }
+
+    val excluir = listOf(
+        "**/R.class",
+        "**/R$*.class",
+        "**/BuildConfig.*",
+        "**/*_Factory*",
+        "**/*_HiltModules*",
+        "**/Hilt_*",
+        "**/*_MembersInjector*",
+        "**/*Dao_Impl*",
+        "**/*Database_Impl*",
+        "**/di/**",
+        "**/presentation/ui/**",
+        "**/*ComposableSingletons*"
+    )
+
+    classDirectories.setFrom(
+        fileTree(layout.buildDirectory.dir("tmp/kotlin-classes/debug")) {
+            exclude(excluir)
+        }
+    )
+
+    sourceDirectories.setFrom(files("src/main/java", "src/main/kotlin"))
+
+    executionData.setFrom(
+        fileTree(layout.buildDirectory) {
+            include("**/*.exec", "**/*.ec")
+        }
+    )
 }
