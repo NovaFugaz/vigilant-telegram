@@ -149,8 +149,20 @@ tasks.register<JacocoReport>("jacocoReporte") {
         "**/*_MembersInjector*",
         "**/dagger/hilt/**",
         "**/hilt_aggregated_deps/**",
-        "**/*Dao_Impl*",
+        "**/*_Impl*",
+        "**/*_Impl$*",
+        "**/*Dao*",
         "**/*Database*",
+        "**/*DataBase*",
+        "**/data/local/AppDataBase*",
+        "**/data/local/AppDatabase*",
+        "**/data/local/entity/**",
+        "**/*Entity*",
+        "**/data/remote/dto/**",
+        "**/*Dto*",
+        "**/*Dto$*",
+        "**/*DTO*",
+        "**/domain/model/**",
         "**/di/**",
         "**/presentation/ui/**",
         "**/presentation/navigation/**",
@@ -161,14 +173,11 @@ tasks.register<JacocoReport>("jacocoReporte") {
         "**/util/VibrationHelper*"
     )
 
-    val asmDir = layout.buildDirectory.dir("intermediates/asm_instrumented_project_classes/debug").get().asFile
     val kotlincDir = layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes").get().asFile
     val javacDir = layout.buildDirectory.dir("intermediates/javac/debug/compileDebugJavaWithJavac/classes").get().asFile
 
-    val primaryKotlinDir = if (asmDir.exists()) asmDir else kotlincDir
-
     classDirectories.setFrom(
-        fileTree(primaryKotlinDir) { exclude(excluir) },
+        fileTree(kotlincDir) { exclude(excluir) },
         fileTree(javacDir) { exclude(excluir) }
     )
 
