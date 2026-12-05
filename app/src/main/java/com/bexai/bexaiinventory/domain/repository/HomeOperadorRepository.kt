@@ -30,21 +30,12 @@ class HomeOperadorRepository(
         }
     }
 
-    // Poblar la base de datos de manera limpia usando 'contar'
     suspend fun datosP(codigo: String) {
-        // Usamos la función suspendida del DAO. Si retorna 0, significa que está vacía (obvio no).
-        val cantidadTareas = tareaDao.contar(codigo)
+        if (metricasDao.contar(codigo) == 0) {
+            metricasDao.guardar(MockData.metricasIniciales(codigo))
 
-        if (cantidadTareas == 0) {
-            // Insertar Métricas desde MockData
-            val metricasSeed = MockData.metricasIniciales(codigo)
-            metricasDao.guardar(metricasSeed)
-
-            // Insertar Tareas desde MockData
             val tareasSeed = MockData.tareasIniciales(codigo)
-            if (tareasSeed.isNotEmpty()) {
-                tareaDao.insertar(tareasSeed) // Usamos 'insertar' que recibe la lista
-            }
+            if (tareasSeed.isNotEmpty()) tareaDao.insertar(tareasSeed)
         }
     }
 
@@ -65,15 +56,17 @@ class HomeOperadorRepository(
         )
     )
 
-    // esta es la que simula que el operador
-    // recibe una nueva "tarea", pero refresca las que ya tenia
-    suspend fun refrescar(codigo: String): Int{
+    // esta es la que simula que el operador sincroniza y recibe tareas nuevas:
+    // primero las que mandó el encargado por alerta, y luego las de MockData
+    suspend fun refrescar(codigo: String): Int {
         tareaDao.eliminarCompletadas(codigo)
+
+        val deAlertas = tareaDao.entregarPendientes(codigo)
 
         val pendientes = tareaDao.titulosPendientes(codigo).toSet()
         val nuevas = MockData.tareasIniciales(codigo).filter { it.titulo !in pendientes }
 
         if (nuevas.isNotEmpty()) tareaDao.insertar(nuevas)
-        return nuevas.size
+        return deAlertas + nuevas.size
     }
 }

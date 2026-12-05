@@ -9,7 +9,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Card
@@ -57,6 +59,10 @@ fun TareaCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(modifier = Modifier.weight(1f)) {
+                if (tarea.deAlerta) {
+                    EtiquetaChip(texto = "ALERTA DE BODEGA")
+                    Spacer(Modifier.height(4.dp))
+                }
                 Text(
                     tarea.titulo,
                     fontWeight = FontWeight.Bold,

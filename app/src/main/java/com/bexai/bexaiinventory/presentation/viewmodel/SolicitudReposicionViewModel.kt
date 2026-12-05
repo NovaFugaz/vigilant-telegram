@@ -9,6 +9,8 @@ import com.bexai.bexaiinventory.data.local.entity.SolicitudReposicionEntity
 import com.bexai.bexaiinventory.data.repository.ProductoRepository
 import com.bexai.bexaiinventory.data.repository.SolicitudReposicionRepository
 import com.bexai.bexaiinventory.domain.model.Producto
+import com.bexai.bexaiinventory.domain.repository.AsignacionTareaRepository
+import com.bexai.bexaiinventory.domain.repository.HomeOperadorRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,6 +38,11 @@ class SolicitudReposicionViewModel(application: Application) : AndroidViewModel(
     )
     private val productoRepository = ProductoRepository(db.productoDao())
 
+    private val asignacionRepo = AsignacionTareaRepository(
+        tareaDao = db.tareaDao(),
+        operadorDao = db.operadorDao(),
+        homeRepo = HomeOperadorRepository(db.metricasJornadaDao(), db.tareaDao())
+    )
     private val _uiState = MutableStateFlow(SolicitudReposicionUiState())
     val uiState: StateFlow<SolicitudReposicionUiState> = _uiState.asStateFlow()
 
@@ -129,7 +136,17 @@ class SolicitudReposicionViewModel(application: Application) : AndroidViewModel(
             )
 
             repository.emitirAlertaManual(alerta, getApplication())
-            _uiState.update { it.copy(mensajeExito = "Alerta de quiebre inminente emitida a gerencia para $nombreProducto") }
+
+            val sucursalId = 1
+            val pasillo = db.productoDao().buscarPorCodigo(sku, sucursalId)?.pasillo
+            val asignado = asignacionRepo.asignarPorAlerta(alerta, pasillo, sucursalId)
+
+            _uiState.update {
+                it.copy(
+                    mensajeExito = "Alerta de quiebre inminente emitida a gerencia para $nombreProducto" +
+                            (asignado?.let { op -> ". Tarea asignada a ${op.nombre}" } ?: "")
+                )
+            }
         }
     }
 
