@@ -160,9 +160,7 @@ object MockData {
 
     fun tareasIniciales(codigo: String): List<TareaEntity> = when (codigo) {
         "OP-1001" -> listOf(
-            tarea(codigo, "Conteo Pasillo: B-04", "0 / 1 SKUs verificados", AccionTarea.INICIAR, TipoTarea.CONTEO, "B-04"),
-            tarea(codigo, "Recontar Lote: #B892", "Discrepancia detectada (-3 u.)", AccionTarea.REVISAR, TipoTarea.RECONTEO, "B-02"),
-            tarea(codigo, "Recepción Pallet MP-104", "Muelle 2 · En espera de escaneo", AccionTarea.INICIAR, TipoTarea.RECEPCION)
+            tarea(codigo, "Conteo Pasillo: B-04", "0 / 1 SKUs verificados", AccionTarea.INICIAR, TipoTarea.CONTEO, "B-04")
         )
         "OP-1004" -> listOf(
             tarea(codigo, "Conteo Pasillo: A-12", "0 / 1 SKUs verificados", AccionTarea.INICIAR, TipoTarea.CONTEO, "A-12"),

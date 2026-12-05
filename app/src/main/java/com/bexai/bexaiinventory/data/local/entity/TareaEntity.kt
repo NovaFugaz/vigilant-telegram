@@ -14,5 +14,7 @@ data class TareaEntity(
     val accion: AccionTarea,
     val tipo: TipoTarea,
     val pasillo: String? = null,
-    val completada: Boolean = false
+    val completada: Boolean = false,
+    val alertaId: String? = null,
+    val entregada: Boolean = true
 )

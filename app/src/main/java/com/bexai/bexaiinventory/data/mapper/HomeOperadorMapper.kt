@@ -19,5 +19,6 @@ fun TareaEntity.toDomain() = Tarea(
     detalle = detalle,
     accion = accion,
     tipo = tipo,
-    pasillo = pasillo
+    pasillo = pasillo,
+    deAlerta = alertaId != null
 )

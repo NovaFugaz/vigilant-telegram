@@ -35,7 +35,7 @@ import com.bexai.bexaiinventory.data.local.entity.TareaEntity
         ConteoFisicoEntity::class,
         SolicitudReposicionEntity::class
     ],
-    version = 13, exportSchema = false
+    version = 14, exportSchema = false
 )
 abstract class AppDataBase : RoomDatabase() {
     abstract fun operadorDao(): OperadorDao
@@ -60,7 +60,7 @@ abstract class AppDataBase : RoomDatabase() {
                     AppDataBase::class.java,
                     "bexai_v2.db"
                 )
-//                    .fallbackToDestructiveMigration(dropAllTables = true)
+                    .fallbackToDestructiveMigration(dropAllTables = true)
 //                    .fallbackToDestructiveMigrationOnDowngrade(dropAllTables = true)
                     .build().also { INSTANCIA = it }
             }

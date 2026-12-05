@@ -6,5 +6,6 @@ data class Tarea(
     val detalle: String,
     val accion: AccionTarea,
     val tipo: TipoTarea,
-    val pasillo: String? = null
+    val pasillo: String? = null,
+    val deAlerta: Boolean = false,
 )
