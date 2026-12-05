@@ -140,21 +140,36 @@ tasks.register<JacocoReport>("jacocoReporte") {
         "**/R.class",
         "**/R$*.class",
         "**/BuildConfig.*",
+        "**/Manifest*.*",
+        "**/MainActivity*",
+        "**/BexAIInventoryApp*",
         "**/*_Factory*",
         "**/*_HiltModules*",
         "**/Hilt_*",
         "**/*_MembersInjector*",
+        "**/dagger/hilt/**",
+        "**/hilt_aggregated_deps/**",
         "**/*Dao_Impl*",
-        "**/*Database_Impl*",
+        "**/*Database*",
         "**/di/**",
         "**/presentation/ui/**",
-        "**/*ComposableSingletons*"
+        "**/presentation/navigation/**",
+        "**/*ComposableSingletons*",
+        "**/data/remote/api/**",
+        "**/data/local/seed/**",
+        "**/util/GerenciaPdfExporter*",
+        "**/util/VibrationHelper*"
     )
 
+    val asmDir = layout.buildDirectory.dir("intermediates/asm_instrumented_project_classes/debug").get().asFile
+    val kotlincDir = layout.buildDirectory.dir("intermediates/built_in_kotlinc/debug/compileDebugKotlin/classes").get().asFile
+    val javacDir = layout.buildDirectory.dir("intermediates/javac/debug/compileDebugJavaWithJavac/classes").get().asFile
+
+    val primaryKotlinDir = if (asmDir.exists()) asmDir else kotlincDir
+
     classDirectories.setFrom(
-        fileTree(layout.buildDirectory.dir("tmp/kotlin-classes/debug")) {
-            exclude(excluir)
-        }
+        fileTree(primaryKotlinDir) { exclude(excluir) },
+        fileTree(javacDir) { exclude(excluir) }
     )
 
     sourceDirectories.setFrom(files("src/main/java", "src/main/kotlin"))
