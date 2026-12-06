@@ -1,5 +1,6 @@
 package com.bexai.bexaiinventory.presentation.ui.components
 
+import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.Preview as CameraXPreview
@@ -12,7 +13,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -28,11 +33,24 @@ import com.google.mlkit.vision.barcode.common.Barcode
 
 @Composable
 fun CameraPreview(
+    flashActivo: Boolean = false,
+    onFlashDisponible: (Boolean) -> Unit = {},
     onCodigoEscaneado: (String) -> Unit = {}
 ) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val context = LocalContext.current
     val cameraProviderFuture = remember { ProcessCameraProvider.getInstance(context) }
+
+    // Guardamos la cámara una vez vinculada para poder controlar el flash
+    var camera by remember { mutableStateOf<Camera?>(null) }
+
+    LaunchedEffect(camera, flashActivo) {
+        camera?.let {
+            if (it.cameraInfo.hasFlashUnit()) {
+                it.cameraControl.enableTorch(flashActivo)
+            }
+        }
+    }
 
     AndroidView(
         modifier = Modifier.fillMaxSize(),
@@ -74,18 +92,19 @@ fun CameraPreview(
                         )
                     }
 
-
                 val cameraSelector = CameraSelector.DEFAULT_BACK_CAMERA
 
                 try {
                     cameraProvider.unbindAll()
-                    // 3. Vincular Preview + ImageAnalysis a la cámara
-                    cameraProvider.bindToLifecycle(
+                    // 4. Vincular Preview + ImageAnalysis a la cámara y guardar la referencia
+                    val boundCamera = cameraProvider.bindToLifecycle(
                         lifecycleOwner,
                         cameraSelector,
                         preview,
                         imageAnalysis
                     )
+                    camera = boundCamera
+                    onFlashDisponible(boundCamera.cameraInfo.hasFlashUnit())
                 } catch (e: Exception) {
                     e.printStackTrace()
                 }
