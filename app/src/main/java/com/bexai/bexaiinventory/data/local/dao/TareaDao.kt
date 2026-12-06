@@ -48,4 +48,16 @@ interface TareaDao
 
     @Query("DELETE FROM tareas WHERE operadorCodigo = :codigo AND completada = 1")
     suspend fun eliminarCompletadas(codigo: String)
+
+    @Query("SELECT id FROM tareas WHERE remoteId = :remoteId LIMIT 1")
+    suspend fun idLocalDeRemota(remoteId: Long): Int?
+
+    @Query("SELECT remoteId FROM tareas WHERE id = :id")
+    suspend fun remoteIdDe(id: Int): Long?
+
+    @Query("UPDATE tareas SET titulo = :titulo, detalle = :detalle, pasillo = :pasillo WHERE id = :id AND completada = 0")
+    suspend fun actualizarDesdeRemota(id: Int, titulo: String, detalle: String, pasillo: String?)
+
+    @Query("DELETE FROM tareas WHERE operadorCodigo = :codigo AND remoteId IS NOT NULL AND completada = 0 AND remoteId NOT IN (:vigentes)")
+    suspend fun eliminarRemotasObsoletas(codigo: String, vigentes: List<Long>)
 }

@@ -36,7 +36,7 @@ class ScannerViewModel(
 
     fun finalizarRecepcion(onListo: () -> Unit) {
         viewModelScope.launch {
-            tareasRepo.completar(tareaId)
+            tareasRepo.completar(tareaId, getApplication())
             onListo()
         }
     }

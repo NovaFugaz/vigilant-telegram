@@ -82,7 +82,7 @@ class InventarioViewModel(
         _uiState.update { it.copy(conteoConfirmado = true) }
         // si venía de una tarea, se completa y desaparece del Home
         if (vinculadoATarea) {
-            viewModelScope.launch { tareasRepo.completar(tareaId) }
+            viewModelScope.launch { tareasRepo.completar(tareaId, getApplication()) }
         }
     }
 }
