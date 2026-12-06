@@ -4,10 +4,13 @@ import android.app.Application
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.bexai.bexaiinventory.data.repository.GerenciaRepository
 import com.bexai.bexaiinventory.data.local.seed.MockData
+import com.bexai.bexaiinventory.data.repository.GerenciaRepository
+import com.bexai.bexaiinventory.data.repository.IndicadoresRepository
+import com.bexai.bexaiinventory.di.IndicadoresNetworkModule
 import com.bexai.bexaiinventory.domain.model.BalanceAnioVsMes
 import com.bexai.bexaiinventory.domain.model.CapacidadCentro
+import com.bexai.bexaiinventory.domain.model.IndicadoresEconomicosState
 import com.bexai.bexaiinventory.domain.model.ReporteGerencialSummary
 import com.bexai.bexaiinventory.domain.model.ReporteItemTienda
 import com.bexai.bexaiinventory.util.GerenciaPdfExporter
@@ -26,12 +29,16 @@ data class GerenciaUiState(
     val capacidades: List<CapacidadCentro> = MockData.capacidadesCentrosIniciales,
     val tiendasReportes: List<ReporteItemTienda> = MockData.reporteTiendasIniciales,
     val balance: BalanceAnioVsMes = MockData.balanceAnioVsMesInicial,
+    val indicadoresEconomicos: IndicadoresEconomicosState = IndicadoresEconomicosState(cargando = true),
     val cargando: Boolean = true,
     val pdfGenerado: File? = null,
     val mensajeNotificacion: String? = null
 )
 
-class GerenciaViewModel(application: Application) : AndroidViewModel(application) {
+class GerenciaViewModel @JvmOverloads constructor(
+    application: Application,
+    private val indicadoresRepository: IndicadoresRepository = IndicadoresRepository(IndicadoresNetworkModule.defaultApiService)
+) : AndroidViewModel(application) {
 
     private val repository = GerenciaRepository()
 
@@ -69,6 +76,16 @@ class GerenciaViewModel(application: Application) : AndroidViewModel(application
                 _uiState.update { it.copy(balance = balance) }
             }
         }
+
+        cargarIndicadores()
+    }
+
+    private fun cargarIndicadores() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(indicadoresEconomicos = it.indicadoresEconomicos.copy(cargando = true)) }
+            val state = indicadoresRepository.obtenerIndicadores()
+            _uiState.update { it.copy(indicadoresEconomicos = state) }
+        }
     }
 
     fun onFiltroTiempoChange(filtro: String) {
@@ -82,7 +99,7 @@ class GerenciaViewModel(application: Application) : AndroidViewModel(application
     fun recargarDatos(context: Context) {
         viewModelScope.launch {
             _uiState.update { it.copy(cargando = true) }
-            kotlinx.coroutines.delay(600) // Simular latencia
+            cargarIndicadores()
 
             repository.obtenerSummaryGerencial(context).collect { summary ->
                 _uiState.update { it.copy(summary = summary) }

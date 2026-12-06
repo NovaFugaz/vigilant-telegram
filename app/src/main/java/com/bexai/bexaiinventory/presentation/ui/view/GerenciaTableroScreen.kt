@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bexai.bexaiinventory.presentation.ui.components.CapacidadCentroCard
 import com.bexai.bexaiinventory.presentation.ui.components.GerenciaKpiCard
+import com.bexai.bexaiinventory.presentation.ui.components.IndicadoresKpiCard
 import com.bexai.bexaiinventory.presentation.viewmodel.GerenciaViewModel
 
 @Composable
@@ -196,7 +197,12 @@ fun GerenciaTableroScreen(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // 2. Filtros de Tiempo + Botón Exportar PDF
+        // 2. API Externa: Indicadores Económicos (Dólar y UF en vivo)
+        IndicadoresKpiCard(state = uiState.indicadoresEconomicos)
+
+        Spacer(modifier = Modifier.height(12.dp))
+
+        // 3. Filtros de Tiempo + Botón Exportar PDF
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -256,7 +262,7 @@ fun GerenciaTableroScreen(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // 3. Banner Estado Conexión
+        // 4. Banner Estado Conexión
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(10.dp),
@@ -312,7 +318,7 @@ fun GerenciaTableroScreen(
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        // 4. Grid de Tarjetas KPI 2x2
+        // 5. Grid de Tarjetas KPI 2x2
         val s = uiState.summary
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -378,7 +384,7 @@ fun GerenciaTableroScreen(
 
         Spacer(modifier = Modifier.height(14.dp))
 
-        // 5. Capacidad por Centro
+        // 6. Capacidad por Centro
         CapacidadCentroCard(capacidades = uiState.capacidades)
     }
 }
