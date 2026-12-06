@@ -143,7 +143,7 @@ class GerenciaRepositoryTest {
     @Test
     fun `capacidad de centros mapea cada DTO`() = runTest {
         coEvery { api.getCapacidadCentros() } returns Response.success(
-            listOf(CapacidadCentroDto(sucursalId = 5L, nombre = "Central", ocupado = 40, capacidadTotal = 80, porcentaje = 50))
+            listOf(CapacidadCentroDto(sucursalId = 5L, nombreSucursal = "Central", unidadesAlmacenadas = 40L, capacidadMaximaUnidades = 80L, porcentajeOcupacion = 50.0))
         )
 
         repo().obtenerCapacidadCentros().first() shouldBe
@@ -153,7 +153,7 @@ class GerenciaRepositoryTest {
     @Test
     fun `capacidad de centros usa valores por defecto cuando faltan datos`() = runTest {
         val vacio = CapacidadCentroDto(
-            sucursalId = null, nombre = null, ocupado = null, capacidadTotal = null, porcentaje = null
+            sucursalId = null, nombreSucursal = null, unidadesAlmacenadas = null, capacidadMaximaUnidades = null, porcentajeOcupacion = null
         )
         coEvery { api.getCapacidadCentros() } returns Response.success(listOf(vacio, vacio))
 
@@ -185,7 +185,7 @@ class GerenciaRepositoryTest {
         val entryPoint = HiltTestSupport.conEntryPoint()
         every { entryPoint.reporteApiService() } returns api
         coEvery { api.getCapacidadCentros() } returns Response.success(
-            listOf(CapacidadCentroDto(sucursalId = 1L, nombre = "Centro 1"))
+            listOf(CapacidadCentroDto(sucursalId = 1L, nombreSucursal = "Centro 1"))
         )
         val context = mockk<Context>(relaxed = true)
         val repository = GerenciaRepository()
@@ -199,13 +199,19 @@ class GerenciaRepositoryTest {
     // Reporte por tienda
 
     @Test
-    fun `reporte de tiendas mapea cada DTO`() = runTest {
+    fun `reporte de tiendas mapea cada DTO con nombres de campos backend`() = runTest {
         coEvery { api.getTiendas() } returns Response.success(
             listOf(
                 ReporteItemTiendaDto(
-                    sucursalId = 3L, nombreTienda = "Viña", valorStock = 1000.0, unidadesStock = 10,
-                    valorMermas = 50.0, cantidadMermas = 2, porcentajeDescalce = 1.5,
-                    montoDescalce = 15.0, quiebresCount = 4
+                    sucursalId = 3L,
+                    nombreSucursal = "Viña",
+                    valorInventario = 1000.0,
+                    unidadesTotales = 10L,
+                    mermaValorizadaMes = 50.0,
+                    skusBajoMinimo = 2,
+                    porcentajeDescalce = 1.5,
+                    montoDescalce = 15.0,
+                    skusEnQuiebre = 4
                 )
             )
         )
@@ -217,9 +223,9 @@ class GerenciaRepositoryTest {
     @Test
     fun `reporte de tiendas usa valores por defecto cuando faltan datos`() = runTest {
         val vacio = ReporteItemTiendaDto(
-            sucursalId = null, nombreTienda = null, valorStock = null, unidadesStock = null,
-            valorMermas = null, cantidadMermas = null, porcentajeDescalce = null,
-            montoDescalce = null, quiebresCount = null
+            sucursalId = null, nombreSucursal = null, valorInventario = null, unidadesTotales = null,
+            mermaValorizadaMes = null, cantidadMermas = null, porcentajeDescalce = null,
+            montoDescalce = null, skusEnQuiebre = null
         )
         coEvery { api.getTiendas() } returns Response.success(listOf(vacio, vacio))
 
@@ -251,7 +257,7 @@ class GerenciaRepositoryTest {
         val entryPoint = HiltTestSupport.conEntryPoint()
         every { entryPoint.reporteApiService() } returns api
         coEvery { api.getTiendas() } returns Response.success(
-            listOf(ReporteItemTiendaDto(sucursalId = 1L, nombreTienda = "Tienda Hilt"))
+            listOf(ReporteItemTiendaDto(sucursalId = 1L, nombreSucursal = "Tienda Hilt"))
         )
         val context = mockk<Context>(relaxed = true)
         val repository = GerenciaRepository()
@@ -265,11 +271,11 @@ class GerenciaRepositoryTest {
     // Balance
 
     @Test
-    fun `balance mapea el DTO`() = runTest {
+    fun `balance mapea el DTO con campos backend`() = runTest {
         coEvery { api.getBalance() } returns Response.success(
             BalanceAnioVsMesDto(
-                mesActualValorStock = 120.0, mesAnteriorValorStock = 100.0, anioActualValorStock = 900.0,
-                variacionMesPorcentaje = 20.0, variacionAnioPorcentaje = 5.5
+                mermaValorizadaMes = 120.0, mesAnteriorValorStock = 100.0, mermaValorizadaAnio = 900.0,
+                porcentajeMermaMesSobreAnio = 20.0, variacionAnioPorcentaje = 5.5
             )
         )
 
@@ -280,8 +286,8 @@ class GerenciaRepositoryTest {
     fun `balance con campos nulos usa ceros`() = runTest {
         coEvery { api.getBalance() } returns Response.success(
             BalanceAnioVsMesDto(
-                mesActualValorStock = null, mesAnteriorValorStock = null, anioActualValorStock = null,
-                variacionMesPorcentaje = null, variacionAnioPorcentaje = null
+                mermaValorizadaMes = null, mesAnteriorValorStock = null, mermaValorizadaAnio = null,
+                porcentajeMermaMesSobreAnio = null, variacionAnioPorcentaje = null
             )
         )
 
@@ -309,7 +315,7 @@ class GerenciaRepositoryTest {
     fun `resuelve la API desde Hilt cuando no fue inyectada y la reutiliza`() = runTest {
         val entryPoint = HiltTestSupport.conEntryPoint()
         every { entryPoint.reporteApiService() } returns api
-        coEvery { api.getBalance() } returns Response.success(BalanceAnioVsMesDto(mesActualValorStock = 100.0))
+        coEvery { api.getBalance() } returns Response.success(BalanceAnioVsMesDto(mermaValorizadaMes = 100.0))
         val context = mockk<Context>(relaxed = true)
         val repo = GerenciaRepository()
 

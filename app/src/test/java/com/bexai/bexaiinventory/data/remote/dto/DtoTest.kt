@@ -176,10 +176,10 @@ class DtoTest {
 
         val cap = CapacidadCentroDto(
             sucursalId = 1L,
-            nombre = "Central",
-            ocupado = 80,
-            capacidadTotal = 100,
-            porcentaje = 80
+            nombreSucursal = "Central",
+            unidadesAlmacenadas = 80L,
+            capacidadMaximaUnidades = 100L,
+            porcentajeOcupacion = 80.0
         )
         cap.sucursalId shouldBe 1L
         cap.nombre shouldBe "Central"
@@ -192,14 +192,14 @@ class DtoTest {
 
         val item = ReporteItemTiendaDto(
             sucursalId = 2L,
-            nombreTienda = "Sucursal 2",
-            valorStock = 12000.0,
-            unidadesStock = 300,
-            valorMermas = 50.0,
+            nombreSucursal = "Sucursal 2",
+            valorInventario = 12000.0,
+            unidadesTotales = 300L,
+            mermaValorizadaMes = 50.0,
             cantidadMermas = 2,
             porcentajeDescalce = 1.5,
             montoDescalce = 180.0,
-            quiebresCount = 1
+            skusEnQuiebre = 1
         )
         item.sucursalId shouldBe 2L
         item.nombreTienda shouldBe "Sucursal 2"
@@ -212,10 +212,10 @@ class DtoTest {
         item.quiebresCount shouldBe 1
 
         val balance = BalanceAnioVsMesDto(
-            mesActualValorStock = 1000.0,
+            mermaValorizadaMes = 1000.0,
             mesAnteriorValorStock = 900.0,
-            anioActualValorStock = 12000.0,
-            variacionMesPorcentaje = 11.1,
+            mermaValorizadaAnio = 12000.0,
+            porcentajeMermaMesSobreAnio = 11.1,
             variacionAnioPorcentaje = 5.0
         )
         balance.mesActualValorStock shouldBe 1000.0
@@ -223,6 +223,64 @@ class DtoTest {
         balance.anioActualValorStock shouldBe 12000.0
         balance.variacionMesPorcentaje shouldBe 11.1
         balance.variacionAnioPorcentaje shouldBe 5.0
+    }
+
+    @Test
+    fun `test deserializacion JSON de backend para DTOs de reporte`() {
+        val gson = com.google.gson.Gson()
+        val jsonTienda = """
+            {
+                "sucursalId": 5,
+                "nombreSucursal": "Sucursal Central",
+                "ciudad": "Santiago",
+                "region": "RM",
+                "skusRegistrados": 150,
+                "unidadesTotales": 2500,
+                "valorInventario": 450000.0,
+                "skusEnQuiebre": 3,
+                "skusBajoMinimo": 8,
+                "solicitudesPendientes": 2,
+                "mermaValorizadaMes": 1200.0
+            }
+        """.trimIndent()
+        val itemDto = gson.fromJson(jsonTienda, ReporteItemTiendaDto::class.java)
+        itemDto.sucursalId shouldBe 5L
+        itemDto.nombreSucursal shouldBe "Sucursal Central"
+        itemDto.nombreTienda shouldBe "Sucursal Central"
+        itemDto.valorInventario shouldBe 450000.0
+        itemDto.valorStock shouldBe 450000.0
+        itemDto.unidadesTotales shouldBe 2500L
+        itemDto.unidadesStock shouldBe 2500
+        itemDto.mermaValorizadaMes shouldBe 1200.0
+        itemDto.valorMermas shouldBe 1200.0
+        itemDto.skusEnQuiebre shouldBe 3
+        itemDto.quiebresCount shouldBe 3
+
+        val jsonBalance = """
+            {
+                "anio": 2025,
+                "mes": 3,
+                "nombreMes": "Marzo",
+                "conteosAnio": 45,
+                "conteosMes": 12,
+                "mermaUnidadesAnio": 120,
+                "mermaUnidadesMes": 15,
+                "mermaValorizadaAnio": 50000.0,
+                "mermaValorizadaMes": 4500.0,
+                "alertasAnio": 10,
+                "alertasMes": 2,
+                "solicitudesAnio": 8,
+                "solicitudesMes": 1,
+                "porcentajeMermaMesSobreAnio": 9.0
+            }
+        """.trimIndent()
+        val balanceDto = gson.fromJson(jsonBalance, BalanceAnioVsMesDto::class.java)
+        balanceDto.mermaValorizadaMes shouldBe 4500.0
+        balanceDto.mesActualValorStock shouldBe 4500.0
+        balanceDto.mermaValorizadaAnio shouldBe 50000.0
+        balanceDto.anioActualValorStock shouldBe 50000.0
+        balanceDto.porcentajeMermaMesSobreAnio shouldBe 9.0
+        balanceDto.variacionMesPorcentaje shouldBe 9.0
     }
 
     @Test

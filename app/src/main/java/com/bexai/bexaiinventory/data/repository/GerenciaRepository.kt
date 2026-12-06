@@ -50,12 +50,12 @@ class GerenciaRepository @Inject constructor(
                     valorStockTotal = it.valorInventarioTotal ?: 0.0,
                     capacidadStockUnidades = (it.unidadesTotales ?: 0L).toInt(),
                     unidadesRedTotales = (it.unidadesTotales ?: 0L).toInt(),
-                    capacidadRedTotales = 5000,
+                    capacidadRedTotales = (it.capacidadRedTotales ?: 5000L).toInt(),
                     sucursalesActivas = it.totalSucursales ?: 0,
-                    porcentajeOcupacionRed = 82,
-                    porcentajeCuadratura = 98.4,
-                    variacionCuadratura = +0.6,
-                    metaCuadratura = 99.0,
+                    porcentajeOcupacionRed = (it.porcentajeOcupacionRed ?: 82.0).toInt(),
+                    porcentajeCuadratura = it.porcentajeCuadratura ?: 98.4,
+                    variacionCuadratura = it.variacionCuadratura ?: 0.6,
+                    metaCuadratura = it.metaCuadratura ?: 99.0,
                     alertasCriticasCount = it.alertasCriticas ?: 0,
                     alertasQuiebresCount = it.skusEnQuiebre ?: 0
                 )
@@ -75,10 +75,10 @@ class GerenciaRepository @Inject constructor(
             body?.mapIndexed { index, dto ->
                 CapacidadCentro(
                     id = dto.sucursalId?.toInt() ?: (index + 1),
-                    nombre = dto.nombre ?: "Sucursal ${index + 1}",
-                    ocupado = dto.ocupado ?: 0,
-                    capacidadTotal = dto.capacidadTotal ?: 100,
-                    porcentaje = dto.porcentaje ?: 0,
+                    nombre = dto.nombreSucursal?.takeIf { it.isNotBlank() } ?: dto.nombre?.takeIf { it.isNotBlank() } ?: "Sucursal ${index + 1}",
+                    ocupado = dto.unidadesAlmacenadas?.toInt() ?: dto.ocupado ?: 0,
+                    capacidadTotal = dto.capacidadMaximaUnidades?.toInt() ?: dto.capacidadTotal ?: 100,
+                    porcentaje = dto.porcentajeOcupacion?.toInt() ?: dto.porcentaje ?: 0,
                     colorEstadoHex = "#4CAF50"
                 )
             }
@@ -97,14 +97,14 @@ class GerenciaRepository @Inject constructor(
             body?.mapIndexed { index, dto ->
                 ReporteItemTienda(
                     sucursalId = dto.sucursalId?.toInt() ?: (index + 1),
-                    nombreTienda = dto.nombreTienda ?: "Tienda ${index + 1}",
-                    valorStock = dto.valorStock ?: 0.0,
-                    unidadesStock = dto.unidadesStock ?: 0,
-                    valorMermas = dto.valorMermas ?: 0.0,
-                    cantidadMermas = dto.cantidadMermas ?: 0,
+                    nombreTienda = dto.nombreSucursal?.takeIf { it.isNotBlank() } ?: dto.nombreTienda?.takeIf { it.isNotBlank() } ?: "Tienda ${index + 1}",
+                    valorStock = dto.valorInventario ?: dto.valorStock ?: 0.0,
+                    unidadesStock = dto.unidadesTotales?.toInt() ?: dto.unidadesStock ?: 0,
+                    valorMermas = dto.mermaValorizadaMes ?: dto.valorMermas ?: 0.0,
+                    cantidadMermas = dto.skusBajoMinimo ?: dto.cantidadMermas ?: 0,
                     porcentajeDescalce = dto.porcentajeDescalce ?: 0.0,
                     montoDescalce = dto.montoDescalce ?: 0.0,
-                    quiebresCount = dto.quiebresCount ?: 0
+                    quiebresCount = dto.skusEnQuiebre ?: dto.quiebresCount ?: 0
                 )
             }
         } catch (e: CancellationException) {
@@ -121,10 +121,10 @@ class GerenciaRepository @Inject constructor(
             val dto = if (res != null && res.isSuccessful) res.body() else null
             dto?.let {
                 BalanceAnioVsMes(
-                    mesActualValorStock = it.mesActualValorStock ?: 0.0,
+                    mesActualValorStock = it.mermaValorizadaMes ?: it.mesActualValorStock ?: 0.0,
                     mesAnteriorValorStock = it.mesAnteriorValorStock ?: 0.0,
-                    anioActualValorStock = it.anioActualValorStock ?: 0.0,
-                    variacionMesPorcentaje = it.variacionMesPorcentaje ?: 0.0,
+                    anioActualValorStock = it.mermaValorizadaAnio ?: it.anioActualValorStock ?: 0.0,
+                    variacionMesPorcentaje = it.porcentajeMermaMesSobreAnio ?: it.variacionMesPorcentaje ?: 0.0,
                     variacionAnioPorcentaje = it.variacionAnioPorcentaje ?: 0.0
                 )
             }
