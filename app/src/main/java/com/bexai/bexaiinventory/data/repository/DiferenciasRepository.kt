@@ -96,7 +96,7 @@ class DiferenciasRepository @Inject constructor(
         conteoFisicoDao.eliminarConteo(id)
         try {
             val api = resolveApi(context)
-            api?.aprobarConteo(id.toLong(), sku, nuevoStock)
+            api?.aprobarConteo(id.toLong())
         } catch (_: Exception) {
         }
     }

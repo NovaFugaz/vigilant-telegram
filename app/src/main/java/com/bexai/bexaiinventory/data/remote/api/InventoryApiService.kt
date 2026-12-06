@@ -87,10 +87,13 @@ interface InventoryApiService {
     ): Response<SolicitudResponseDto>
 
     @PATCH("api/inventory/solicitudes/{id}/estado")
-    suspend fun actualizarEstadoSolicitud(
+    suspend fun cambiarEstadoSolicitud(
         @Path("id") id: Long,
-        @Query("estado") estado: String
+        @Body request: EstadoRequestDto
     ): Response<SolicitudResponseDto>
+
+    @DELETE("api/inventory/solicitudes/{id}")
+    suspend fun eliminarSolicitud(@Path("id") id: Long): Response<Unit>
 
     // Conteos y descalces de bodega
     @GET("api/inventory/conteos")
@@ -103,26 +106,15 @@ interface InventoryApiService {
         @Body request: ConteoFisicoRequestDto
     ): Response<ConteoFisicoResponseDto>
 
-    @POST("api/inventory/conteos/{id}/aprobar")
+    @PATCH("api/inventory/conteos/{id}/aprobar")
     suspend fun aprobarConteo(
-        @Path("id") id: Long,
-        @Query("sku") sku: String,
-        @Query("nuevoStock") nuevoStock: Int
-    ): Response<Unit>
+        @Path("id") id: Long
+    ): Response<ConteoFisicoResponseDto>
 
-    @DELETE("api/inventory/conteos/{id}")
+    @PATCH("api/inventory/conteos/{id}/rechazar")
     suspend fun rechazarConteo(
         @Path("id") id: Long
-    ): Response<Unit>
-
-    @PATCH("api/inventory/solicitudes/{id}/estado")
-    suspend fun cambiarEstadoSolicitud(
-        @Path("id") id: Long,
-        @Body request: EstadoRequestDto
-    ): Response<SolicitudResponseDto>
-
-    @DELETE("api/inventory/solicitudes/{id}")
-    suspend fun eliminarSolicitud(@Path("id") id: Long): Response<Unit>
+    ): Response<ConteoFisicoResponseDto>
 
     // Alertas
     @DELETE("api/inventory/alertas/{id}")
