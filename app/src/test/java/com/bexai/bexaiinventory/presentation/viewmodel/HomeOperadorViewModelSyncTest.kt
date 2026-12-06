@@ -64,7 +64,7 @@ class HomeOperadorViewModelSyncTest {
     fun tearDown() {
         HiltTestSupport.liberar()
         unmockkObject(AppDataBase.Companion)
-        Dispatchers.resetMain()
+        runCatching { Dispatchers.resetMain() }
     }
 
     private fun vm(codigo: String = "OP-1001") =
