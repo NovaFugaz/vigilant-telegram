@@ -77,10 +77,10 @@ object GerenciaPdfExporter {
 
         // Encabezado del PDF
         canvas.drawText("BexAI Inventario - Tablero Gerencial", 30f, y, paintTitle)
+        canvas.drawText("Fecha: $fechaActual", 410f, y, paintSub)
         y += 20f
-        canvas.drawText(tituloReporte, 30f, y, paintHeader)
-        paintHeader.color = Color.DKGRAY
-        canvas.drawText("Fecha de generación: $fechaActual", 380f, y, paintSub)
+        val tituloCorto = if (tituloReporte.length > 55) tituloReporte.take(52) + "..." else tituloReporte
+        canvas.drawText(tituloCorto, 30f, y, paintHeader)
         y += 25f
 
         // Línea divisora
