@@ -24,3 +24,7 @@ data class SolicitudResponseDto(
     @SerializedName("fechaIso") val fechaIso: String?,
     @SerializedName("sucursalId") val sucursalId: Long?
 )
+
+data class EstadoRequestDto(
+    @SerializedName("estado") val estado: String
+)

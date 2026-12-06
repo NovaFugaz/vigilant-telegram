@@ -1,9 +1,11 @@
 package com.bexai.bexaiinventory.data.remote.api
 
+import com.bexai.bexaiinventory.data.remote.dto.ActualizarStockRequestDto
 import com.bexai.bexaiinventory.data.remote.dto.AlertaRequestDto
 import com.bexai.bexaiinventory.data.remote.dto.AlertaResponseDto
 import com.bexai.bexaiinventory.data.remote.dto.ConteoFisicoRequestDto
 import com.bexai.bexaiinventory.data.remote.dto.ConteoFisicoResponseDto
+import com.bexai.bexaiinventory.data.remote.dto.EstadoRequestDto
 import com.bexai.bexaiinventory.data.remote.dto.PageResponseDto
 import com.bexai.bexaiinventory.data.remote.dto.ProductoDto
 import com.bexai.bexaiinventory.data.remote.dto.SolicitudRequestDto
@@ -14,10 +16,16 @@ import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface InventoryApiService {
+
+
+    // productos
+    @POST("api/inventory/productos")
+    suspend fun crearProducto(@Body request: ProductoDto): Response<ProductoDto>
 
     @GET("api/inventory/productos")
     suspend fun listarProductos(
@@ -30,6 +38,21 @@ interface InventoryApiService {
     suspend fun obtenerProductoPorSku(
         @Path("sku") sku: String
     ): Response<ProductoDto>
+
+    @PUT("api/inventory/productos/{sku}")
+    suspend fun actualizarProducto(
+        @Path("sku") sku: String,
+        @Body request: ProductoDto
+    ): Response<ProductoDto>
+
+    @PATCH("api/inventory/productos/{sku}/stock")
+    suspend fun actualizarStock(
+        @Path("sku") sku: String,
+        @Body request: ActualizarStockRequestDto
+    ): Response<ProductoDto>
+
+    @DELETE("api/inventory/productos/{sku}")
+    suspend fun eliminarProducto(@Path("sku") sku: String): Response<Unit>
 
     @GET("api/inventory/productos/codigo/{codigo}")
     suspend fun obtenerProductoPorCodigo(
@@ -91,4 +114,17 @@ interface InventoryApiService {
     suspend fun rechazarConteo(
         @Path("id") id: Long
     ): Response<Unit>
+
+    @PATCH("api/inventory/solicitudes/{id}/estado")
+    suspend fun cambiarEstadoSolicitud(
+        @Path("id") id: Long,
+        @Body request: EstadoRequestDto
+    ): Response<SolicitudResponseDto>
+
+    @DELETE("api/inventory/solicitudes/{id}")
+    suspend fun eliminarSolicitud(@Path("id") id: Long): Response<Unit>
+
+    // Alertas
+    @DELETE("api/inventory/alertas/{id}")
+    suspend fun eliminarAlerta(@Path("id") id: String): Response<Unit>
 }

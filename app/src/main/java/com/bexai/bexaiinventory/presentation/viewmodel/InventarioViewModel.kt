@@ -57,13 +57,23 @@ class InventarioViewModel(
 
     fun rectificar(sku: String, nuevoStock: Int) {
         viewModelScope.launch {
-            repository.actualizarStock(sku, nuevoStock)
-            _uiState.update {
-                it.copy(
-                    contados = it.contados + sku,
-                    seleccionadoSku = null,
-                    conteoConfirmado = false
-                )
+            val result = repository.actualizarStock(
+                sku = sku,
+                nuevoStock = nuevoStock,
+                sucursalId = 1,
+                context = getApplication()
+            )
+
+            result.onSuccess {
+                _uiState.update {
+                    it.copy(
+                        contados = it.contados + sku,
+                        seleccionadoSku = null,
+                        conteoConfirmado = false
+                    )
+                }
+            }.onFailure { error ->
+                // no se para guardar un mensaje
             }
         }
     }

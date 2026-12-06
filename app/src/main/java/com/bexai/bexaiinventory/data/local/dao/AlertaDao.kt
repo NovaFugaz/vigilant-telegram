@@ -21,4 +21,7 @@ interface AlertaDao {
 
     @Query("UPDATE alertas SET atendida = 1 WHERE id = :alertaId")
     suspend fun marcarComoAtendida(alertaId: String)
+
+    @Query("DELETE FROM alertas WHERE id = :alertaId")
+    suspend fun eliminarAlerta(alertaId: String)
 }

@@ -128,4 +128,24 @@ class AlertaRepositoryTest {
 
         coVerify { dao.marcarComoAtendida("A-1") }
     }
+
+    @Test
+    fun `eliminarAlerta borra en Room y avisa al servidor`() = runTest {
+        coEvery { api.eliminarAlerta("A-1") } returns Response.success(Unit)
+
+        AlertaRepository(dao, api).eliminarAlerta("A-1")
+
+        coVerify { dao.eliminarAlerta("A-1") }
+        coVerify { api.eliminarAlerta("A-1") }
+    }
+
+    @Test
+    fun `eliminarAlerta no falla si el servidor no responde`() = runTest {
+        coEvery { api.eliminarAlerta(any()) } throws RuntimeException("sin red")
+
+        AlertaRepository(dao, api).eliminarAlerta("A-1")
+
+        coVerify { dao.eliminarAlerta("A-1") }
+    }
+
 }
