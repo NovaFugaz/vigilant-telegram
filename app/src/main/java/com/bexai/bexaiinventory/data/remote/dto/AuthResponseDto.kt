@@ -11,5 +11,9 @@ data class AuthResponseDto(
     @SerializedName("apPaterno") val apPaterno: String?,
     @SerializedName("rol") val rol: String?,
     @SerializedName("sucursalId") val sucursalId: Long?,
-    @SerializedName("turno") val turno: String?
+    @SerializedName("turno") val turno: String?,
+    @SerializedName("sucursalNombre") val sucursalNombre: String? = null,
+    @SerializedName("nombreCompleto") val nombreCompleto: String? = null,
+    @SerializedName("activo") val activo: Boolean? = true
 )
+

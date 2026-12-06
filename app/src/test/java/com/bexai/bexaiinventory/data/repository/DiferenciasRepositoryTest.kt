@@ -60,7 +60,7 @@ class DiferenciasRepositoryTest {
 
         coVerify { productoDao.actualizarStock("S1", 8) }
         coVerify { conteoDao.eliminarConteo(7) }
-        coVerify { apiService.aprobarConteo(7L, "S1", 8) }
+        coVerify { apiService.aprobarConteo(7L) }
     }
 
     @Test
