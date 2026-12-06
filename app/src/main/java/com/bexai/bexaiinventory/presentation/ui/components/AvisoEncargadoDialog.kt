@@ -49,7 +49,7 @@ fun AvisoEncargadoDialog(
                     painter = painterResource(imagen),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().height(400.dp).clip(RoundedCornerShape(10.dp))
+                    modifier = Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(10.dp))
                 )
 
                 Spacer(Modifier.height(20.dp))
