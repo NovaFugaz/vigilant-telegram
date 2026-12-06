@@ -2,6 +2,7 @@ package com.bexai.bexaiinventory.presentation.viewmodel
 
 import android.app.Application
 import androidx.lifecycle.SavedStateHandle
+import com.bexai.bexaiinventory.HiltTestSupport
 import com.bexai.bexaiinventory.data.local.AppDataBase
 import com.bexai.bexaiinventory.data.local.dao.MetricasJornadaDao
 import com.bexai.bexaiinventory.data.local.dao.ProductoDao
@@ -36,12 +37,14 @@ class ScannerViewModelTest {
         every { db.productoDao() } returns productoDao
         every { db.tareaDao() } returns tareaDao
         every { db.metricasJornadaDao() } returns metricasDao
+        HiltTestSupport.sinEntryPoint()
     }
 
     @AfterEach
     fun tearDown() {
         unmockkObject(AppDataBase.Companion)
         Dispatchers.resetMain()
+        HiltTestSupport.liberar()
     }
 
     private fun vm(tareaId: Int? = null): ScannerViewModel {
