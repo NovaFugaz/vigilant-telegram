@@ -6,5 +6,6 @@ enum class Rol(val cargo: String) {
     // ahora sería .TERRENO.cargo
     TERRENO("Operador en Terreno"),
     BODEGA("Encargado de Bodega"),
-    GERENCIA("Gerencia Multi-tienda")
+    GERENCIA("Gerencia Multi-tienda"),
+    SOPORTE_IT("Administrador de Sistema (TI)")
 }

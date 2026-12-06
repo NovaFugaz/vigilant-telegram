@@ -31,7 +31,8 @@ object MockData {
         Operador("OP-1005", "Matou Sakura",            "333444", Rol.TERRENO,  2, Turno.MANANA),
         Operador("OP-1006", "Artoria Pendragon",       "555666", Rol.BODEGA,   2, Turno.TARDE),
         Operador("OP-1007", "Illyasviel von Einzbern", "777888", Rol.TERRENO,  3, Turno.TARDE),
-        Operador("OP-1008", "Tohsaka Tokiomi",         "999000", Rol.GERENCIA, 4, Turno.MANANA)
+        Operador("OP-1008", "Tohsaka Tokiomi",         "999000", Rol.GERENCIA, 4, Turno.MANANA),
+        Operador("OP-1009", "Admin Soporte TI",        "123456", Rol.SOPORTE_IT, 1, Turno.MANANA)
     )
 
     private val conJornadaActiva = setOf("OP-1001", "OP-1004", "OP-1005", "OP-1006")

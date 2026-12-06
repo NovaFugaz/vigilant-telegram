@@ -18,6 +18,7 @@ import com.bexai.bexaiinventory.presentation.ui.view.LoginScreen
 import com.bexai.bexaiinventory.presentation.ui.view.MainScreen
 import com.bexai.bexaiinventory.presentation.ui.view.ScannerScreen
 import com.bexai.bexaiinventory.presentation.ui.view.SeleccionSucursalScreen
+import com.bexai.bexaiinventory.presentation.ui.view.SoporteMainScreen
 import com.bexai.bexaiinventory.presentation.ui.view.splashScreen
 
 object Rutas {
@@ -27,6 +28,7 @@ object Rutas {
     const val HOME_TERRENO = "home_terreno/{codigo}"
     const val HOME_BODEGA = "home_bodega/{codigo}"
     const val HOME_GERENCIA = "home_gerencia/{codigo}"
+    const val HOME_SOPORTE = "home_soporte/{codigo}"
     const val BUSQUEDA = "busqueda"
 
     // Rutas unificadas con parámetros opcionales
@@ -40,7 +42,7 @@ object Rutas {
     fun conteo(tareaId: Int = -1, pasillo: String? = null, modo: String = "CONTEO") =
         "conteo?tareaId=$tareaId&pasillo=${Uri.encode(pasillo.orEmpty())}&modo=$modo"
 
-    fun requiereJornada(rol: Rol) = rol != Rol.GERENCIA
+    fun requiereJornada(rol: Rol) = rol != Rol.GERENCIA && rol != Rol.SOPORTE_IT
 
     fun inicioPara(rol: Rol, codigo: String): String {
         val safeCodigo = Uri.encode(codigo)
@@ -48,6 +50,7 @@ object Rutas {
             Rol.TERRENO -> "home_terreno/$safeCodigo"
             Rol.BODEGA -> "home_bodega/$safeCodigo"
             Rol.GERENCIA -> "home_gerencia/$safeCodigo"
+            Rol.SOPORTE_IT -> "home_soporte/$safeCodigo"
         }
     }
 }
@@ -125,6 +128,15 @@ fun AppNavigation() {
         // Gerencia (sin jornada)
         composable(Rutas.HOME_GERENCIA, arguments = argCodigo) {
             GerenciaMainScreen(
+                onCerrarSesion = { cerrarSesion(navController) }
+            )
+        }
+
+        // Soporte IT (sin jornada)
+        composable(Rutas.HOME_SOPORTE, arguments = argCodigo) { entry ->
+            val codigo = entry.arguments?.getString("codigo").orEmpty().ifBlank { "OP-1009" }
+            SoporteMainScreen(
+                operadorCodigo = codigo,
                 onCerrarSesion = { cerrarSesion(navController) }
             )
         }

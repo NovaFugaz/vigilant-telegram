@@ -26,6 +26,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -43,6 +44,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.bexai.bexaiinventory.domain.model.Rol
 import com.bexai.bexaiinventory.presentation.ui.components.FormTextField
+import com.bexai.bexaiinventory.presentation.ui.components.SolicitarRecuperacionDialog
 import com.bexai.bexaiinventory.presentation.ui.components.LoginHeader
 import com.bexai.bexaiinventory.presentation.ui.components.PrimaryButton
 import com.bexai.bexaiinventory.presentation.ui.components.RoleOptionCard
@@ -134,7 +136,20 @@ fun LoginScreen(
                         }
                     )
 
-                    Spacer(Modifier.height(16.dp))
+                    var mostrarRecuperacion by remember { mutableStateOf(false) }
+
+                    if (mostrarRecuperacion) {
+                        SolicitarRecuperacionDialog(onDismiss = { mostrarRecuperacion = false })
+                    }
+
+                    TextButton(
+                        onClick = { mostrarRecuperacion = true },
+                        modifier = Modifier.align(Alignment.End)
+                    ) {
+                        Text("¿Olvidaste tu PIN / Contraseña?", fontSize = 12.sp, color = MaterialTheme.colorScheme.primary)
+                    }
+
+                    Spacer(Modifier.height(8.dp))
 
                     when {
                         estado.cargando -> {

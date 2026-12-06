@@ -18,6 +18,15 @@ interface OperadorDao {
     @Query("SELECT COUNT(*) FROM operadores")
     suspend fun contar(): Int
 
+    @Query("SELECT * FROM operadores ORDER BY codigo")
+    fun obtenerTodos(): kotlinx.coroutines.flow.Flow<List<Operador>>
+
+    @Query("UPDATE operadores SET nombre = :nombre, pin = :pin WHERE codigo = :codigo")
+    suspend fun actualizarPerfil(codigo: String, nombre: String, pin: String)
+
+    @Query("UPDATE operadores SET pin = :nuevoPin WHERE codigo = :codigo")
+    suspend fun actualizarPin(codigo: String, nuevoPin: String)
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun agregarOperador(operador: Operador)
 }
