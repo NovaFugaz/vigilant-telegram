@@ -19,6 +19,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.bexai.bexaiinventory.domain.model.Tarea
+import com.bexai.bexaiinventory.presentation.ui.components.ActionPerfil
 import com.bexai.bexaiinventory.presentation.ui.components.ActionSalida
 import com.bexai.bexaiinventory.presentation.ui.components.TopBar
 import com.bexai.bexaiinventory.presentation.ui.navigation.AppNavHost
@@ -59,6 +60,7 @@ fun MainScreen(
                     TopBar(
                         subtitle = titulo,
                         actions = {
+                            ActionPerfil(operadorCodigo = jornadaViewModel.codigo)
                             ActionSalida(
                                 descripcion = "Terminar jornada",
                                 titulo = "¿Terminar jornada?",
