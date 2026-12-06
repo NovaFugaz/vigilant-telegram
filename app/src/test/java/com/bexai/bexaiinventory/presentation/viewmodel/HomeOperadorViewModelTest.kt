@@ -29,6 +29,7 @@ import kotlinx.coroutines.test.setMain
 import org.junit.jupiter.api.AfterEach
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import com.bexai.bexaiinventory.HiltTestSupport
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeOperadorViewModelTest {
@@ -40,17 +41,20 @@ class HomeOperadorViewModelTest {
     @BeforeEach
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
+        HiltTestSupport.sinEntryPoint()
         mockkObject(AppDataBase.Companion)
         every { AppDataBase.getDatabase(any()) } returns db
         every { db.metricasJornadaDao() } returns metricasDao
         every { db.tareaDao() } returns tareaDao
         every { metricasDao.obtener(any()) } returns flowOf(null)
         every { tareaDao.obtenerPorOperador(any()) } returns flowOf(emptyList())
-        coEvery { metricasDao.contar(any()) } returns 1 // por defecto ya hay datos sembrados
+        coEvery { metricasDao.contar(any()) } returns 1
+        coEvery { tareaDao.contar(any()) } returns 1
     }
 
     @AfterEach
     fun tearDown() {
+        HiltTestSupport.liberar()
         unmockkObject(AppDataBase.Companion)
         Dispatchers.resetMain()
     }
@@ -104,6 +108,7 @@ class HomeOperadorViewModelTest {
     @Test
     fun `al crearse siembra los datos de prueba si el operador no tiene metricas`() = runTest {
         coEvery { metricasDao.contar("OP-1004") } returns 0
+        coEvery { tareaDao.contar("OP-1004") } returns 0
 
         vm("OP-1004")
 

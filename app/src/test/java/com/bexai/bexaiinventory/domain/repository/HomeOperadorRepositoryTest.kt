@@ -83,8 +83,9 @@ class HomeOperadorRepositoryTest {
     }
 
     @Test
-    fun `datosP no hace nada si ya existen metricas`() = runTest {
+    fun `datosP no siembra nada si el backend falla pero ya hay metricas y tareas`() = runTest {
         coEvery { metricasDao.contar("OP-1004") } returns 1
+        coEvery { tareaDao.contar("OP-1004") } returns 1
 
         repo.datosP("OP-1004")
 
