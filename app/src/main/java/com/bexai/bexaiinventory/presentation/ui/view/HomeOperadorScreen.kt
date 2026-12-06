@@ -132,7 +132,7 @@ fun HomeOperadorScreen(
             }
 
             if (state.tareas.isEmpty()) {
-                Text("No tienes tareas pendientes")
+                Text(if (state.cargando) "Cargando tareas..." else "No tienes tareas pendientes")
             }
             state.tareas.forEach { tarea ->
                 TareaCard(tarea = tarea, onClick = {

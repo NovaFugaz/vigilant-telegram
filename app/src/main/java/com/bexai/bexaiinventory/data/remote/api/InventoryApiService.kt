@@ -6,10 +6,12 @@ import com.bexai.bexaiinventory.data.remote.dto.AlertaResponseDto
 import com.bexai.bexaiinventory.data.remote.dto.ConteoFisicoRequestDto
 import com.bexai.bexaiinventory.data.remote.dto.ConteoFisicoResponseDto
 import com.bexai.bexaiinventory.data.remote.dto.EstadoRequestDto
+import com.bexai.bexaiinventory.data.remote.dto.MetricasJornadaDto
 import com.bexai.bexaiinventory.data.remote.dto.PageResponseDto
 import com.bexai.bexaiinventory.data.remote.dto.ProductoDto
 import com.bexai.bexaiinventory.data.remote.dto.SolicitudRequestDto
 import com.bexai.bexaiinventory.data.remote.dto.SolicitudResponseDto
+import com.bexai.bexaiinventory.data.remote.dto.TareaDto
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.DELETE
@@ -21,7 +23,6 @@ import retrofit2.http.Path
 import retrofit2.http.Query
 
 interface InventoryApiService {
-
 
     // productos
     @POST("api/inventory/productos")
@@ -58,6 +59,22 @@ interface InventoryApiService {
     suspend fun obtenerProductoPorCodigo(
         @Path("codigo") codigo: String
     ): Response<ProductoDto>
+
+    // Tareas y métricas del operador
+    @GET("api/inventory/tareas")
+    suspend fun listarTareas(
+        @Query("operadorCodigo") operadorCodigo: String
+    ): Response<List<TareaDto>>
+
+    @PATCH("api/inventory/tareas/{id}/completar")
+    suspend fun completarTarea(
+        @Path("id") id: Long
+    ): Response<TareaDto>
+
+    @GET("api/inventory/metricas/jornada/{codigo}")
+    suspend fun obtenerMetricasJornada(
+        @Path("codigo") codigo: String
+    ): Response<MetricasJornadaDto>
 
     // Alertas
     @GET("api/inventory/alertas")

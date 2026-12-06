@@ -16,5 +16,6 @@ data class TareaEntity(
     val pasillo: String? = null,
     val completada: Boolean = false,
     val alertaId: String? = null,
-    val entregada: Boolean = true
+    val entregada: Boolean = true,
+    val remoteId: Long? = null
 )

@@ -28,7 +28,8 @@ data class HomeOperadorUiState(
     val metricas: MetricasJornada = MetricasJornada(),
     val tareas: List<Tarea> = emptyList(),
     val syncInfo: SyncInfo = SyncInfo(mensajeEstado = ""),
-    val mostrarAvisoEncargado: Boolean = false
+    val mostrarAvisoEncargado: Boolean = false,
+    val cargando: Boolean = true
 )
 
 class HomeOperadorViewModel(
@@ -40,28 +41,41 @@ class HomeOperadorViewModel(
     private val repository = HomeOperadorRepository(db.metricasJornadaDao(), db.tareaDao())
 
     private val _syncInfo = MutableStateFlow(SyncInfo(mensajeEstado = ""))
-
     private val _mostrarAviso = MutableStateFlow(false)
+    private val _cargando = MutableStateFlow(true)
     private var contadorActualizar = 0
 
     val uiState: StateFlow<HomeOperadorUiState> = combine(
         repository.metricas(codigo),
         repository.tareas(codigo),
         _syncInfo,
-        _mostrarAviso
-    ) { metricas, tareas, sync, aviso ->
-        HomeOperadorUiState(metricas = metricas, tareas = tareas, syncInfo = sync, mostrarAvisoEncargado = aviso)
+        _mostrarAviso,
+        _cargando
+    ) { metricas, tareas, sync, aviso, cargando ->
+        HomeOperadorUiState(
+            metricas = metricas,
+            tareas = tareas,
+            syncInfo = sync,
+            mostrarAvisoEncargado = aviso,
+            cargando = cargando
+        )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), HomeOperadorUiState())
 
     init {
-        // datos de prueba, solo se crean la primera vez
-        viewModelScope.launch { repository.datosP(codigo) }
+        // backend primero; MockData solo si no hay red y no hay nada guardado
+        viewModelScope.launch {
+            try {
+                repository.datosP(codigo, getApplication<Application>())
+            } finally {
+                _cargando.value = false
+            }
+        }
     }
-    fun iniciarTarea(id: Int){
+
+    fun iniciarTarea(id: Int) {
         viewModelScope.launch { repository.inicar(id) }
     }
 
-    // simula que trae tareas nuevas
     @OptIn(ExperimentalTime::class)
     fun refrescarTareas() {
         if (_syncInfo.value.isSincronizando) return
@@ -76,7 +90,7 @@ class HomeOperadorViewModel(
             _syncInfo.update { it.copy(isSincronizando = true, mensajeEstado = "") }
             delay(1000)
 
-            val nuevas = repository.refrescar(codigo)
+            val nuevas = repository.refrescar(codigo, getApplication<Application>())
             val ahora = Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault())
 
             _syncInfo.value = SyncInfo(
