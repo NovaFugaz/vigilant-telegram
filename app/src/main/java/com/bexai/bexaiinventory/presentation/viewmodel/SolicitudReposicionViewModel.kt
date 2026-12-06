@@ -150,6 +150,13 @@ class SolicitudReposicionViewModel(application: Application) : AndroidViewModel(
         }
     }
 
+    fun actualizarEstadoSolicitud(id: Int, nuevoEstado: String) {
+        viewModelScope.launch {
+            repository.actualizarEstadoSolicitud(id, nuevoEstado, getApplication())
+            _uiState.update { it.copy(mensajeExito = "Estado de solicitud #$id actualizado a $nuevoEstado") }
+        }
+    }
+
     fun limpiarMensaje() {
         _uiState.update { it.copy(mensajeExito = null) }
     }

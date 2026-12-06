@@ -118,4 +118,13 @@ class SolicitudReposicionRepository @Inject constructor(
         } catch (_: Exception) {
         }
     }
+
+    suspend fun actualizarEstadoSolicitud(id: Int, nuevoEstado: String, context: Context? = null) {
+        solicitudReposicionDao.actualizarEstado(id, nuevoEstado)
+        try {
+            val api = resolveApi(context)
+            api?.actualizarEstadoSolicitud(id.toLong(), nuevoEstado)
+        } catch (_: Exception) {
+        }
+    }
 }
