@@ -1,6 +1,7 @@
 package com.bexai.bexaiinventory.data.mapper
 
 import com.bexai.bexaiinventory.data.local.entity.ProductoEntity
+import com.bexai.bexaiinventory.data.remote.dto.ProductoDto
 import com.bexai.bexaiinventory.domain.model.UnidadMedida
 import io.kotest.matchers.shouldBe
 import org.junit.jupiter.api.Test
@@ -40,4 +41,113 @@ class ProductoMapperTest {
         domain.Ubicacion.estante shouldBe "E2"
         domain.Ubicacion.nivel shouldBe "N3"
     }
+
+    @Test
+    fun toDomainMapsProductoDtoWithNonNullValuesCorrectly() {
+        val dto = ProductoDto(
+            sku = "SKU-DTO-1",
+            ean13 = "7790000111122",
+            nombre = "Producto DTO",
+            descripcion = "Desc DTO",
+            unidadMedida = "KG",
+            valor = 2500.0,
+            stockMinimo = 15,
+            activo = true
+        )
+
+        val domain = dto.toDomain()
+
+        domain.sku shouldBe "SKU-DTO-1"
+        domain.ean13 shouldBe "7790000111122"
+        domain.nombre shouldBe "Producto DTO"
+        domain.descripcion shouldBe "Desc DTO"
+        domain.stockTienda shouldBe 0
+        domain.stockMinimo shouldBe 15
+        domain.unidadMedida shouldBe UnidadMedida.Kilogramos
+        domain.valor shouldBe 2500L
+        domain.Ubicacion.zona shouldBe "Z-01"
+        domain.Ubicacion.pasillo shouldBe "P-01"
+        domain.Ubicacion.estante shouldBe "E-01"
+        domain.Ubicacion.nivel shouldBe "N-01"
+    }
+
+    @Test
+    fun toDomainMapsProductoDtoWithNullValuesCorrectly() {
+        val dto = ProductoDto(
+            sku = "SKU-DTO-2",
+            ean13 = null,
+            nombre = "Producto DTO Nulls",
+            descripcion = null,
+            unidadMedida = null,
+            valor = null,
+            stockMinimo = null,
+            activo = null
+        )
+
+        val domain = dto.toDomain()
+
+        domain.sku shouldBe "SKU-DTO-2"
+        domain.ean13 shouldBe ""
+        domain.nombre shouldBe "Producto DTO Nulls"
+        domain.descripcion shouldBe ""
+        domain.stockTienda shouldBe 0
+        domain.stockMinimo shouldBe 0
+        domain.unidadMedida shouldBe UnidadMedida.Unidades
+        domain.valor shouldBe 0L
+    }
+
+    @Test
+    fun toEntityMapsProductoDtoWithDefaultsAndNonNullValuesCorrectly() {
+        val dto = ProductoDto(
+            sku = "SKU-DTO-3",
+            ean13 = "7799988776655",
+            nombre = "Producto DTO Entity",
+            descripcion = "Desc Entity",
+            unidadMedida = "LT",
+            valor = 1200.0,
+            stockMinimo = 8
+        )
+
+        val entity = dto.toEntity()
+
+        entity.sku shouldBe "SKU-DTO-3"
+        entity.ean13 shouldBe "7799988776655"
+        entity.nombre shouldBe "Producto DTO Entity"
+        entity.descripcion shouldBe "Desc Entity"
+        entity.stockTienda shouldBe 0
+        entity.stockMinimo shouldBe 8
+        entity.unidadMedida shouldBe "LT"
+        entity.valor shouldBe 1200L
+        entity.sucursalId shouldBe 1
+        entity.zona shouldBe "Z-01"
+        entity.pasillo shouldBe "P-01"
+        entity.estante shouldBe "E-01"
+        entity.nivel shouldBe "N-01"
+    }
+
+    @Test
+    fun toEntityMapsProductoDtoWithCustomSucursalIdAndNullValuesCorrectly() {
+        val dto = ProductoDto(
+            sku = "SKU-DTO-4",
+            ean13 = null,
+            nombre = "Producto DTO Entity Nulls",
+            descripcion = null,
+            unidadMedida = null,
+            valor = null,
+            stockMinimo = null
+        )
+
+        val entity = dto.toEntity(sucursalId = 5)
+
+        entity.sku shouldBe "SKU-DTO-4"
+        entity.ean13 shouldBe ""
+        entity.nombre shouldBe "Producto DTO Entity Nulls"
+        entity.descripcion shouldBe ""
+        entity.stockTienda shouldBe 0
+        entity.stockMinimo shouldBe 0
+        entity.unidadMedida shouldBe "UN"
+        entity.valor shouldBe 0L
+        entity.sucursalId shouldBe 5
+    }
 }
+
