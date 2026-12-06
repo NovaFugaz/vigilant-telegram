@@ -177,7 +177,7 @@ tasks.register<JacocoReport>("jacocoReporte") {
         "**/*DTO*",
         "**/domain/model/**",
         "**/di/**",
-        "**/presentation/ui/**",
+        "**/presentation/ui/view/**",
         "**/presentation/navigation/**",
         "**/*ComposableSingletons*",
         "**/data/remote/api/**",
