@@ -143,8 +143,8 @@ com.bexai.bexaiinventory/
 
 1. **Clonar el Repositorio**:
    ```bash
-   git clone https://github.com/tu-usuario/bexai-inventario-android.git
-   cd bexai-inventario-android
+   git clone https://github.com/NovaFugaz/vigilant-telegram
+   cd vigilant-telegram
    ```
 2. **Abrir en Android Studio**: Selecciona la opción *Open* y navega hasta la carpeta raíz del proyecto.
 3. **Sincronizar Gradle**: Espera a que finalice el proceso `Sync Project with Gradle Files`.
@@ -172,23 +172,10 @@ El reporte HTML generado estará disponible en:
 
 ---
 
-## Archivo APK Firmado y Llave de Firma (.jks)
-
-- **APK Firmado en Release**: [`app/release/app-release.apk`](app/release/app-release.apk) (o generado vía `./gradlew assembleRelease`).
-- **Archivo de Keystore (.jks)**: [`keystore/bexai-release-key.jks`](keystore/bexai-release-key.jks)
-- **Configuración Gradle**: La firma digital se encuentra estructurada en el archivo [`app/build.gradle.kts`](app/build.gradle.kts) mediante el bloque `signingConfigs`.
-
----
 
 ## Código Fuente y Repositorios
 
-- **Aplicación Móvil (Android)**: Repositorio actual ([`https://github.com/tu-usuario/bexai-inventario-android`](https://github.com/tu-usuario/bexai-inventario-android)).
-- **Backend / Microservicios (Spring Boot)**: Repositorio de Microservicios ([`https://github.com/tu-usuario/bexai-backend-microservices`](https://github.com/tu-usuario/bexai-backend-microservices)).
+- **Aplicación Móvil (Android)**: Repositorio actual ([`https://github.com/NovaFugaz/vigilant-telegram`](https://github.com/NovaFugaz/vigilant-telegram)).
+- **Backend / Microservicios (Spring Boot)**: Repositorio de Microservicios ([`https://github.com/NovaFugaz/musical-telegram`](https://github.com/NovaFugaz/musical-telegram)).
 
 ---
-
-## Evidencia de Trabajo Colaborativo (GitHub & Trello)
-
-- **Historial de Commits**: La participación activa y distribuida de los integrantes se encuentra evidenciada en el historial de commits del repositorio público de GitHub.
-- **Planificación en Trello**: Tablero de seguimiento y metodología Kanban disponible en:
-  [Tablero de Trello - BexAI Inventario](https://trello.com/b/ejemplo/bexai-inventario-dsy1105)
