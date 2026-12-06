@@ -119,6 +119,31 @@ class CardsTest {
     }
 
     @Test
+    fun tareaCard_whenUrgentAndDeAlerta_showsAlertaChip() {
+        val tarea = Tarea(
+            id = 2,
+            titulo = "Revisión Urgente",
+            detalle = "Descalce detectado",
+            accion = AccionTarea.REVISAR,
+            tipo = TipoTarea.RECONTEO,
+            pasillo = "B-02",
+            deAlerta = true
+        )
+
+        composeTestRule.setContent {
+            BexAInventarioTheme {
+                TareaCard(
+                    tarea = tarea,
+                    onClick = {}
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("ALERTA DE BODEGA").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Revisión Urgente").assertIsDisplayed()
+    }
+
+    @Test
     fun alertItemCard_rendersAlertTitleAndAction() {
         val alerta = Alerta(
             id = "ALT-001",
@@ -143,6 +168,33 @@ class CardsTest {
 
         composeTestRule.onNodeWithText("Stock Crítico").assertIsDisplayed()
         composeTestRule.onNodeWithText("Pasillo A-01").assertIsDisplayed()
+    }
+
+    @Test
+    fun alertItemCard_whenAtendidaAndQuiebre_showsAtendidaText() {
+        val alerta = Alerta(
+            id = "ALT-002",
+            tituloAlerta = "Quiebre Crítico",
+            sku = "SKU-9902",
+            ean13 = "7791234567890",
+            nombreProducto = "Aceite 1L",
+            stockActual = 0,
+            stockRequerido = 50,
+            ubicacionNombre = "Pasillo B-01",
+            severidad = SeveridadAlerta.QUIEBRE_CRITICO,
+            fecha = LocalDate(2025, 5, 10),
+            hora = LocalTime(11, 0),
+            atendida = true
+        )
+
+        composeTestRule.setContent {
+            BexAInventarioTheme {
+                AlertItemCard(alerta = alerta)
+            }
+        }
+
+        composeTestRule.onNodeWithText("Quiebre Crítico").assertIsDisplayed()
+        composeTestRule.onNodeWithText("ATENDIDA / EN PROCESO").assertIsDisplayed()
     }
 
     @Test
@@ -174,6 +226,45 @@ class CardsTest {
     }
 
     @Test
+    fun diferenciaItemCard_whenSobranteAndTraspaso_rendersPositiveDiffAndTriggersCallbacks() {
+        var approved = false
+        var rejected = false
+
+        val dif = DiferenciaStockInfo(
+            id = 102,
+            sku = "SKU-5003",
+            nombreProducto = "Harina 1kg",
+            descripcion = "Harina de trigo",
+            stockTeorico = 20,
+            conteoFisico = 25,
+            diferencia = 5,
+            motivo = "Traspaso no registrado",
+            fechaIso = "2025-05-10",
+            pasillo = "A-01",
+            estante = "E-01",
+            nivel = "N-01",
+            zona = "Z-01"
+        )
+
+        composeTestRule.setContent {
+            BexAInventarioTheme {
+                DiferenciaItemCard(
+                    diferenciaInfo = dif,
+                    onAprobar = { approved = true },
+                    onRechazar = { rejected = true }
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("+5 u.").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Aprobar Ajuste").performClick()
+        assertTrue(approved)
+
+        composeTestRule.onNodeWithText("Rechazar").performClick()
+        assertTrue(rejected)
+    }
+
+    @Test
     fun turnoAsignadoCard_rendersTurnoInfo() {
         composeTestRule.setContent {
             BexAInventarioTheme {
@@ -183,6 +274,18 @@ class CardsTest {
 
         composeTestRule.onNodeWithText(Turno.MANANA.titulo).assertIsDisplayed()
         composeTestRule.onNodeWithText("TU TURNO").assertIsDisplayed()
+    }
+
+    @Test
+    fun turnoAsignadoCard_whenNotSelected_showsNoAsignado() {
+        composeTestRule.setContent {
+            BexAInventarioTheme {
+                TurnoAsignadoCard(turno = Turno.TARDE, seleccionado = false)
+            }
+        }
+
+        composeTestRule.onNodeWithText(Turno.TARDE.titulo).assertIsDisplayed()
+        composeTestRule.onNodeWithText("No asignado").assertIsDisplayed()
     }
 
     @Test
@@ -212,6 +315,32 @@ class CardsTest {
         composeTestRule.onNodeWithText("Azúcar Flor 500g").assertExists()
         composeTestRule.onNodeWithText("Pasillo A-02", substring = true).assertExists()
         composeTestRule.onNodeWithText("Ver Ficha").assertExists()
+    }
+
+    @Test
+    fun stockItemCard_whenStockZero_showsReposicionButton() {
+        val prod = Producto(
+            sku = "SKU-3002",
+            ean13 = "7791234567890",
+            nombre = "Arroz 1kg",
+            descripcion = "Arroz grado 1",
+            stockTienda = 0,
+            stockMinimo = 10,
+            unidadMedida = UnidadMedida.Unidades,
+            valor = 1200L,
+            Ubicacion = Ubicacion(pasillo = "A-01", zona = "Principal", estante = "1", nivel = "1")
+        )
+
+        composeTestRule.setContent {
+            BexAInventarioTheme {
+                StockItemCard(
+                    producto = prod,
+                    onItemClick = {}
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Reposición").assertExists()
     }
 
     @Test

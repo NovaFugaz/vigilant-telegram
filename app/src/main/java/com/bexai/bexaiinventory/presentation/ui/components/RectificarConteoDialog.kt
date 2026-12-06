@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -99,10 +101,19 @@ fun RectificarConteoDialog(
                 // Selector de Motivo del Descalce
                 Text("Motivo del Descalce:", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 listOf("Merma / Daño", "Error previo", "Traspaso no reg.").forEach { motivo ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .selectable(
+                                selected = (motivoSeleccionado == motivo),
+                                onClick = { motivoSeleccionado = motivo },
+                                role = Role.RadioButton
+                            )
+                    ) {
                         RadioButton(
-                            selected = motivoSeleccionado == motivo,
-                            onClick = { motivoSeleccionado = motivo }
+                            selected = (motivoSeleccionado == motivo),
+                            onClick = null
                         )
                         Text(motivo, fontSize = 13.sp)
                     }

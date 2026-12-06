@@ -152,7 +152,8 @@ class SupportComponentsTest {
             BexAInventarioTheme {
                 MetricasCard(
                     titulo = "Productos Contados",
-                    valor = "120 / 150"
+                    valor = "120 / 150",
+                    esAlerta = true
                 )
             }
         }
@@ -188,6 +189,21 @@ class SupportComponentsTest {
     }
 
     @Test
+    fun syncStatusCard_whenSincronizando_showsProcesando() {
+        composeTestRule.setContent {
+            BexAInventarioTheme {
+                SyncStatusCard(
+                    ultimaSincronizacion = null,
+                    estaSincronizando = true,
+                    onSyncClick = {}
+                )
+            }
+        }
+        composeTestRule.onNodeWithText("Sincronizando...").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Procesando...").assertIsDisplayed()
+    }
+
+    @Test
     fun topBar_rendersTitleSubtitleAndActions() {
         composeTestRule.setContent {
             BexAInventarioTheme {
@@ -200,6 +216,18 @@ class SupportComponentsTest {
         composeTestRule.onNodeWithText("BexAI").assertIsDisplayed()
         composeTestRule.onNodeWithText("OPERADOR DE TERRENO").assertIsDisplayed()
         composeTestRule.onNodeWithText("Acción TopBar").assertIsDisplayed()
+    }
+
+    @Test
+    fun requestCameraPermission_rendersPermissionNeededText() {
+        composeTestRule.setContent {
+            BexAInventarioTheme {
+                RequestCameraPermission {
+                    Text("Contenido Cámara")
+                }
+            }
+        }
+        composeTestRule.onNodeWithText("Se requieren permisos de la cámara.").assertIsDisplayed()
     }
 
     @Test
