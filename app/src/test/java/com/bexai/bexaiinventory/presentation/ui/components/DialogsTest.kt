@@ -2,6 +2,7 @@ package com.bexai.bexaiinventory.presentation.ui.components
 
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -530,6 +531,57 @@ class DialogsTest {
 
         composeTestRule.onNodeWithText("Enviar Solicitud").performScrollTo().performClick()
         composeTestRule.onNodeWithText("Debe seleccionar un producto").assertExists()
+    }
+
+    @Test
+    fun actionPerfil_rendersButtonAndOpensDialog() {
+        composeTestRule.setContent {
+            BexAInventarioTheme {
+                ActionPerfil(operadorCodigo = "OP-1001")
+            }
+        }
+
+        composeTestRule.onNodeWithContentDescription("Mi Perfil").assertIsDisplayed().performClick()
+        composeTestRule.onNodeWithText("Mi Perfil de Usuario").assertIsDisplayed()
+    }
+
+    @Test
+    fun miPerfilDialog_handlesInputAndSaveButton() {
+        var dismissed = false
+        composeTestRule.setContent {
+            BexAInventarioTheme {
+                MiPerfilDialog(
+                    operadorCodigo = "OP-1001",
+                    onDismiss = { dismissed = true }
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Mi Perfil de Usuario").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Cerrar").assertIsDisplayed().performClick()
+        assertTrue(dismissed)
+    }
+
+    @Test
+    fun solicitarRecuperacionDialog_rendersAndHandlesSubmit() {
+        var dismissed = false
+        composeTestRule.setContent {
+            BexAInventarioTheme {
+                SolicitarRecuperacionDialog(
+                    onDismiss = { dismissed = true },
+                    onEnviarSolicitud = { _, _, _ -> }
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Recuperar PIN / Contraseña").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Código de Operador (ej. OP-1001)").performTextInput("OP-1001")
+        composeTestRule.onNodeWithText("Nombre Completo").performTextInput("Juan Pérez")
+        composeTestRule.onNodeWithText("Enviar Solicitud").performClick()
+
+        composeTestRule.onNodeWithText("✅ Solicitud enviada con éxito a Soporte IT.").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Entendido").performClick()
+        assertTrue(dismissed)
     }
 }
 

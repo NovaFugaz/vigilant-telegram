@@ -9,11 +9,19 @@ import com.bexai.bexaiinventory.domain.model.Turno
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.mockk.*
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class DaoBehaviorTest {
 
     private val productoDao = mockk<ProductoDao>()
@@ -25,6 +33,16 @@ class DaoBehaviorTest {
     private val metricasDao = mockk<MetricasJornadaDao>()
     private val conteoDao = mockk<ConteoFisicoDao>()
     private val solicitudDao = mockk<SolicitudReposicionDao>()
+
+    @BeforeEach
+    fun setUp() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+    }
+
+    @AfterEach
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
 
     @Test
     fun `test ProductoDao behavior`() = runTest {

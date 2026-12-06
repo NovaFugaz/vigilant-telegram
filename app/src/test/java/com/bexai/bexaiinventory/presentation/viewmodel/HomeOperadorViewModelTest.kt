@@ -111,6 +111,7 @@ class HomeOperadorViewModelTest {
         coEvery { tareaDao.contar("OP-1004") } returns 0
 
         vm("OP-1004")
+        advanceUntilIdle()
 
         coVerify { metricasDao.guardar(MockData.metricasIniciales("OP-1004")) }
         coVerify { tareaDao.insertar(MockData.tareasIniciales("OP-1004")) }
@@ -119,6 +120,7 @@ class HomeOperadorViewModelTest {
     @Test
     fun `al crearse no siembra si ya hay datos`() = runTest {
         vm("OP-1004")
+        advanceUntilIdle()
 
         coVerify(exactly = 0) { metricasDao.guardar(any()) }
     }
