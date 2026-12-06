@@ -14,6 +14,7 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.bexai.bexaiinventory.presentation.ui.components.ActionPerfil
 import com.bexai.bexaiinventory.presentation.ui.components.ActionSalida
 import com.bexai.bexaiinventory.presentation.ui.navigation.FichaRoute
 import com.bexai.bexaiinventory.presentation.ui.navigation.tabsBodega
@@ -43,6 +44,7 @@ fun BodegaMainScreen(
                 tabs = tabsBodega,
                 navController = navController,
                 topBarActions = {
+                    ActionPerfil(operadorCodigo = jornadaViewModel.codigo)
                     ActionSalida(
                         descripcion = "Terminar jornada",
                         titulo = "¿Terminar jornada?",

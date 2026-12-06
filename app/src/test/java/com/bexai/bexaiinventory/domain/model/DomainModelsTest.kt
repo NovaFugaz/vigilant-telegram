@@ -36,7 +36,8 @@ class DomainModelsTest {
         Rol.TERRENO.cargo shouldBe "Operador en Terreno"
         Rol.BODEGA.cargo shouldBe "Encargado de Bodega"
         Rol.GERENCIA.cargo shouldBe "Gerencia Multi-tienda"
-        Rol.entries.size shouldBe 3
+        Rol.SOPORTE_IT.cargo shouldBe "Administrador de Sistema (TI)"
+        Rol.entries.size shouldBe 4
     }
 
     @Test

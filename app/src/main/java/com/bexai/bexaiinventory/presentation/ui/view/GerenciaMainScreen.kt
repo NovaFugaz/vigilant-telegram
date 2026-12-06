@@ -1,14 +1,16 @@
 package com.bexai.bexaiinventory.presentation.ui.view
 
 import androidx.compose.runtime.Composable
+import com.bexai.bexaiinventory.presentation.ui.components.ActionPerfil
 import com.bexai.bexaiinventory.presentation.ui.components.ActionSalida
 import com.bexai.bexaiinventory.presentation.ui.navigation.tabsGerencia
 
 @Composable
-fun GerenciaMainScreen(onCerrarSesion: () -> Unit) {
+fun GerenciaMainScreen(operadorCodigo: String = "OP-1008", onCerrarSesion: () -> Unit) {
     RoleScaffold(
         tabs = tabsGerencia,
         topBarActions = {
+            ActionPerfil(operadorCodigo = operadorCodigo)
             ActionSalida(
                 descripcion = "Cerrar sesión",
                 titulo = "¿Cerrar sesión?",

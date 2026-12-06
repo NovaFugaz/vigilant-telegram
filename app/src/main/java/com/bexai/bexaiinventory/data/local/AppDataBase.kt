@@ -10,6 +10,7 @@ import com.bexai.bexaiinventory.data.local.dao.JornadaDao
 import com.bexai.bexaiinventory.data.local.dao.MetricasJornadaDao
 import com.bexai.bexaiinventory.data.local.dao.OperadorDao
 import com.bexai.bexaiinventory.data.local.dao.ProductoDao
+import com.bexai.bexaiinventory.data.local.dao.SolicitudRecuperacionDao
 import com.bexai.bexaiinventory.data.local.dao.SolicitudReposicionDao
 import com.bexai.bexaiinventory.data.local.dao.SucursalDao
 import com.bexai.bexaiinventory.data.local.dao.TareaDao
@@ -19,6 +20,7 @@ import com.bexai.bexaiinventory.data.local.entity.Jornada
 import com.bexai.bexaiinventory.data.local.entity.MetricasJornadaEntity
 import com.bexai.bexaiinventory.data.local.entity.Operador
 import com.bexai.bexaiinventory.data.local.entity.ProductoEntity
+import com.bexai.bexaiinventory.data.local.entity.SolicitudRecuperacionEntity
 import com.bexai.bexaiinventory.data.local.entity.SolicitudReposicionEntity
 import com.bexai.bexaiinventory.data.local.entity.Sucursal
 import com.bexai.bexaiinventory.data.local.entity.TareaEntity
@@ -33,9 +35,10 @@ import com.bexai.bexaiinventory.data.local.entity.TareaEntity
         TareaEntity::class,
         MetricasJornadaEntity::class,
         ConteoFisicoEntity::class,
-        SolicitudReposicionEntity::class
+        SolicitudReposicionEntity::class,
+        SolicitudRecuperacionEntity::class
     ],
-    version = 15, exportSchema = false
+    version = 16, exportSchema = false
 )
 abstract class AppDataBase : RoomDatabase() {
     abstract fun operadorDao(): OperadorDao
@@ -47,6 +50,7 @@ abstract class AppDataBase : RoomDatabase() {
     abstract fun metricasJornadaDao(): MetricasJornadaDao
     abstract fun conteoFisicoDao(): ConteoFisicoDao
     abstract fun solicitudReposicionDao(): SolicitudReposicionDao
+    abstract fun solicitudRecuperacionDao(): SolicitudRecuperacionDao
 
 
     companion object {

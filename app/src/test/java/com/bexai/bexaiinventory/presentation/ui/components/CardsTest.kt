@@ -10,6 +10,8 @@ import com.bexai.bexaiinventory.data.local.dao.DiferenciaStockInfo
 import com.bexai.bexaiinventory.domain.model.AccionTarea
 import com.bexai.bexaiinventory.domain.model.Alerta
 import com.bexai.bexaiinventory.domain.model.CapacidadCentro
+import com.bexai.bexaiinventory.domain.model.IndicadorFinanciero
+import com.bexai.bexaiinventory.domain.model.IndicadoresEconomicosState
 import com.bexai.bexaiinventory.domain.model.Producto
 import com.bexai.bexaiinventory.domain.model.SeveridadAlerta
 import com.bexai.bexaiinventory.domain.model.Tarea
@@ -449,5 +451,38 @@ class CardsTest {
         composeTestRule.onNodeWithText("Encargado de inventario en pasillo").assertIsDisplayed()
         composeTestRule.onNodeWithText("Operador Terreno").performClick()
         assertTrue(clicked)
+    }
+
+    @Test
+    fun indicadoresKpiCard_rendersLoadingState() {
+        composeTestRule.setContent {
+            BexAInventarioTheme {
+                IndicadoresKpiCard(
+                    state = IndicadoresEconomicosState(cargando = true)
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("INDICADORES ECONÓMICOS").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Obteniendo datos en vivo...").assertIsDisplayed()
+    }
+
+    @Test
+    fun indicadoresKpiCard_rendersLoadedValues() {
+        composeTestRule.setContent {
+            BexAInventarioTheme {
+                IndicadoresKpiCard(
+                    state = IndicadoresEconomicosState(
+                        dolar = IndicadorFinanciero("dolar", "Dólar Observado", 995.50, "2026-12-04"),
+                        uf = IndicadorFinanciero("uf", "Unidad de Fomento", 41481.24, "2026-12-06"),
+                        cargando = false
+                    )
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("INDICADORES ECONÓMICOS").assertIsDisplayed()
+        composeTestRule.onNodeWithText("DÓLAR (USD)").assertIsDisplayed()
+        composeTestRule.onNodeWithText("UNIDAD DE FOMENTO").assertIsDisplayed()
     }
 }

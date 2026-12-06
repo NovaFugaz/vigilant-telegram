@@ -7,14 +7,33 @@ import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.mockk.coEvery
 import io.mockk.mockk
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import retrofit2.Response
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class IndicadoresRepositoryTest {
 
     private val apiService = mockk<IndicadoresApiService>()
-    private val repository = IndicadoresRepository(apiService)
+    private val testDispatcher = UnconfinedTestDispatcher()
+    private val repository = IndicadoresRepository(apiService, testDispatcher)
+
+    @BeforeEach
+    fun setUp() {
+        Dispatchers.setMain(UnconfinedTestDispatcher())
+    }
+
+    @AfterEach
+    fun tearDown() {
+        Dispatchers.resetMain()
+    }
 
     @Test
     fun `obtenerIndicadores retorna datos del servidor correctamente`() = runTest {

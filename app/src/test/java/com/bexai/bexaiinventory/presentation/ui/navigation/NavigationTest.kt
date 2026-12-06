@@ -3,8 +3,16 @@ package com.bexai.bexaiinventory.presentation.ui.navigation
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.navigation.compose.rememberNavController
+import com.bexai.bexaiinventory.HiltTestSupport
+import com.bexai.bexaiinventory.data.local.AppDataBase
 import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
+import io.mockk.every
+import io.mockk.mockk
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
+import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -17,6 +25,21 @@ class NavigationTest {
 
     @get:Rule
     val composeTestRule = createComposeRule()
+
+    private val db = mockk<AppDataBase>(relaxed = true)
+
+    @Before
+    fun setUp() {
+        HiltTestSupport.sinEntryPoint()
+        mockkObject(AppDataBase.Companion)
+        every { AppDataBase.getDatabase(any()) } returns db
+    }
+
+    @After
+    fun tearDown() {
+        HiltTestSupport.liberar()
+        unmockkObject(AppDataBase.Companion)
+    }
 
     @Test
     fun screenRoutesAndItems_areCorrectlyConfigured() {

@@ -37,10 +37,13 @@ data class GerenciaUiState(
 
 class GerenciaViewModel @JvmOverloads constructor(
     application: Application,
-    private val indicadoresRepository: IndicadoresRepository = IndicadoresRepository(IndicadoresNetworkModule.defaultApiService)
+    private val indicadoresRepository: IndicadoresRepository? = null
 ) : AndroidViewModel(application) {
 
     private val repository = GerenciaRepository()
+    private val resolvedIndicadoresRepo by lazy {
+        indicadoresRepository ?: IndicadoresRepository(IndicadoresNetworkModule.defaultApiService)
+    }
 
     private val _uiState = MutableStateFlow(GerenciaUiState())
     val uiState: StateFlow<GerenciaUiState> = _uiState.asStateFlow()
@@ -83,7 +86,11 @@ class GerenciaViewModel @JvmOverloads constructor(
     private fun cargarIndicadores() {
         viewModelScope.launch {
             _uiState.update { it.copy(indicadoresEconomicos = it.indicadoresEconomicos.copy(cargando = true)) }
-            val state = indicadoresRepository.obtenerIndicadores()
+            val state = try {
+                resolvedIndicadoresRepo.obtenerIndicadores()
+            } catch (_: Exception) {
+                IndicadoresEconomicosState(cargando = false, error = "No se pudieron obtener indicadores")
+            }
             _uiState.update { it.copy(indicadoresEconomicos = state) }
         }
     }

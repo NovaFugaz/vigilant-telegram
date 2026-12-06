@@ -183,7 +183,8 @@ tasks.register<JacocoReport>("jacocoReporte") {
         "**/data/remote/api/**",
         "**/data/local/seed/**",
         "**/util/GerenciaPdfExporter*",
-        "**/util/VibrationHelper*"
+        "**/util/VibrationHelper*",
+        "**/presentation/ui/components/CameraPreview*"
     )
 
     val kotlinClassesDir = layout.buildDirectory.dir("tmp/kotlin-classes/debug").get().asFile

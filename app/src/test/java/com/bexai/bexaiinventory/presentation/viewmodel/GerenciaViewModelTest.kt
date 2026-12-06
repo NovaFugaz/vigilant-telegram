@@ -2,7 +2,10 @@ package com.bexai.bexaiinventory.presentation.viewmodel
 
 import android.app.Application
 import app.cash.turbine.test
+import com.bexai.bexaiinventory.data.repository.IndicadoresRepository
+import com.bexai.bexaiinventory.domain.model.IndicadoresEconomicosState
 import io.kotest.matchers.shouldBe
+import io.mockk.coEvery
 import io.mockk.mockk
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -20,10 +23,13 @@ class GerenciaViewModelTest {
     private val testDispatcher = StandardTestDispatcher()
     private lateinit var application: Application
 
+    private val indicadoresRepo = mockk<IndicadoresRepository>(relaxed = true)
+
     @BeforeEach
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
         application = mockk(relaxed = true)
+        coEvery { indicadoresRepo.obtenerIndicadores() } returns IndicadoresEconomicosState(cargando = false)
     }
 
     @AfterEach
@@ -33,7 +39,7 @@ class GerenciaViewModelTest {
 
     @Test
     fun initialStateLoadsSummaryCorrectly() = runTest {
-        val viewModel = GerenciaViewModel(application)
+        val viewModel = GerenciaViewModel(application, indicadoresRepo)
 
         viewModel.uiState.test {
             val initialState = awaitItem()
@@ -44,7 +50,7 @@ class GerenciaViewModelTest {
 
     @Test
     fun onFiltroTiempoChangeUpdatesFilterStateCorrectly() = runTest {
-        val viewModel = GerenciaViewModel(application)
+        val viewModel = GerenciaViewModel(application, indicadoresRepo)
 
         viewModel.uiState.test {
             val initialState = awaitItem()
@@ -59,7 +65,7 @@ class GerenciaViewModelTest {
 
     @Test
     fun onSucursalChangeUpdatesSelectedSucursalCorrectly() = runTest {
-        val viewModel = GerenciaViewModel(application)
+        val viewModel = GerenciaViewModel(application, indicadoresRepo)
 
         viewModel.uiState.test {
             val initialState = awaitItem()
