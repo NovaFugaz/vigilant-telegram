@@ -32,6 +32,7 @@ import java.io.IOException
 @OptIn(ExperimentalCoroutinesApi::class)
 class HomeOperadorViewModelSyncTest {
 
+    private val testDispatcher = UnconfinedTestDispatcher()
     private val db = mockk<AppDataBase>()
     private val metricasDao = mockk<MetricasJornadaDao>(relaxed = true)
     private val tareaDao = mockk<TareaDao>(relaxed = true)
@@ -39,7 +40,7 @@ class HomeOperadorViewModelSyncTest {
 
     @BeforeEach
     fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
+        Dispatchers.setMain(testDispatcher)
         mockkObject(AppDataBase.Companion)
         every { AppDataBase.getDatabase(any()) } returns db
         every { db.metricasJornadaDao() } returns metricasDao
@@ -70,7 +71,7 @@ class HomeOperadorViewModelSyncTest {
         HomeOperadorViewModel(mockk<Application>(relaxed = true), codigo)
 
     private fun TestScope.observar(vm: HomeOperadorViewModel) {
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect { } }
+        backgroundScope.launch { vm.uiState.collect { } }
     }
 
     private fun tareaDto(id: Long) = TareaDto(

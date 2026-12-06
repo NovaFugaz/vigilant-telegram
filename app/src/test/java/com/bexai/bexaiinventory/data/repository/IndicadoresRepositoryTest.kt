@@ -22,7 +22,8 @@ import retrofit2.Response
 class IndicadoresRepositoryTest {
 
     private val apiService = mockk<IndicadoresApiService>()
-    private val repository = IndicadoresRepository(apiService)
+    private val testDispatcher = UnconfinedTestDispatcher()
+    private val repository = IndicadoresRepository(apiService, testDispatcher)
 
     @BeforeEach
     fun setUp() {

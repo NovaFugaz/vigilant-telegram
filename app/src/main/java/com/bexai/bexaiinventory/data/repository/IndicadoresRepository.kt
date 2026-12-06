@@ -4,6 +4,7 @@ import com.bexai.bexaiinventory.data.remote.api.IndicadoresApiService
 import com.bexai.bexaiinventory.data.remote.dto.IndicadorFinancieroDto
 import com.bexai.bexaiinventory.domain.model.IndicadorFinanciero
 import com.bexai.bexaiinventory.domain.model.IndicadoresEconomicosState
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
@@ -11,10 +12,11 @@ import javax.inject.Singleton
 
 @Singleton
 class IndicadoresRepository @Inject constructor(
-    private val apiService: IndicadoresApiService
+    private val apiService: IndicadoresApiService,
+    private val ioDispatcher: CoroutineDispatcher = Dispatchers.IO
 ) {
 
-    suspend fun obtenerIndicadores(): IndicadoresEconomicosState = withContext(Dispatchers.IO) {
+    suspend fun obtenerIndicadores(): IndicadoresEconomicosState = withContext(ioDispatcher) {
         val dolarRes = runCatching { apiService.getDolar() }.getOrNull()
         val ufRes = runCatching { apiService.getUf() }.getOrNull()
 
