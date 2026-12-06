@@ -15,7 +15,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
 
 @Composable
 fun NuevoProductoDialog(
@@ -107,4 +109,16 @@ fun NuevoProductoDialog(
             }
         }
     )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun NuevoProductoDialogPreview() {
+    BexAInventarioTheme {
+        NuevoProductoDialog(
+            codigoQr = "7791234567890",
+            onDismiss = {},
+            onGuardar = { _, _, _, _ -> }
+        )
+    }
 }

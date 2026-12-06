@@ -8,7 +8,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.sp
+import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
 
 @Composable
 fun FichaDato(
@@ -22,5 +24,13 @@ fun FichaDato(
     ) {
         Text(text = label, fontSize = 13.sp, color = Color.Gray)
         Text(text = valor, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun FichaDatoPreview() {
+    BexAInventarioTheme {
+        FichaDato(label = "Código SKU", valor = "SKU-8812")
     }
 }

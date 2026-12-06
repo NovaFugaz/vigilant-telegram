@@ -17,10 +17,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bexai.bexaiinventory.domain.model.Alerta
 import com.bexai.bexaiinventory.domain.model.SeveridadAlerta
+import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalTime
 
 @Composable
 fun AlertItemCard(
@@ -120,5 +124,28 @@ fun AlertItemCard(
                 compact = true
             )
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun AlertItemCardPreview() {
+    BexAInventarioTheme {
+        AlertItemCard(
+            alerta = Alerta(
+                id = "ALT-001",
+                tituloAlerta = "Stock Crítico Inminente",
+                sku = "SKU-9901",
+                ean13 = "7791234567890",
+                nombreProducto = "Arroz Grado 1 1kg",
+                stockActual = 2,
+                stockRequerido = 20,
+                ubicacionNombre = "Pasillo A-01 - Zona Principal",
+                severidad = SeveridadAlerta.STOCK_CRITICO_INMINENTE,
+                fecha = LocalDate(2025, 5, 10),
+                hora = LocalTime(10, 30),
+                atendida = false
+            )
+        )
     }
 }

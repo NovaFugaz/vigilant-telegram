@@ -9,10 +9,13 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
 
 @Composable
 fun FichaSeccionCard(
@@ -32,6 +35,16 @@ fun FichaSeccionCard(
             SeccionTitulo(titulo)
             HorizontalDivider(color = Color.LightGray.copy(alpha = 0.4f))
             content()
+        }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun FichaSeccionCardPreview() {
+    BexAInventarioTheme {
+        FichaSeccionCard(titulo = "Información General") {
+            Text("Contenido de prueba dentro de la ficha de sección.")
         }
     }
 }

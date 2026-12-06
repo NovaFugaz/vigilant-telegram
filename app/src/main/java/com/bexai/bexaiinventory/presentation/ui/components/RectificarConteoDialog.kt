@@ -22,9 +22,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bexai.bexaiinventory.domain.model.Producto
+import com.bexai.bexaiinventory.domain.model.Ubicacion
+import com.bexai.bexaiinventory.domain.model.UnidadMedida
+import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
 
 @Composable
 fun RectificarConteoDialog(
@@ -116,4 +120,27 @@ fun RectificarConteoDialog(
             TextButton(onClick = onDismiss) { Text("Cancelar") }
         }
     )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun RectificarConteoDialogPreview() {
+    val sampleProducto = Producto(
+        sku = "SKU-001",
+        ean13 = "7791234567890",
+        nombre = "Harina Granel 1kg",
+        descripcion = "Harina de trigo premium 1kg",
+        stockTienda = 20,
+        stockMinimo = 5,
+        unidadMedida = UnidadMedida.Unidades,
+        valor = 1200L,
+        Ubicacion = Ubicacion("A-01", "1", "1", "Principal")
+    )
+    BexAInventarioTheme {
+        RectificarConteoDialog(
+            producto = sampleProducto,
+            onDismiss = {},
+            onConfirmarRectificacion = { _, _ -> }
+        )
+    }
 }

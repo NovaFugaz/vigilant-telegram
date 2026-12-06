@@ -13,6 +13,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.tooling.preview.Preview
+import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
 
 @Composable
 fun ActionSalida(
@@ -45,6 +47,20 @@ fun ActionSalida(
             dismissButton = {
                 TextButton(onClick = { mostrar = false} ) { Text("Cancelar") }
             }
+        )
+    }
+}
+
+@Preview(showBackground = true, backgroundColor = 0xFF1C1B1F)
+@Composable
+fun ActionSalidaPreview() {
+    BexAInventarioTheme {
+        ActionSalida(
+            descripcion = "Cerrar sesión",
+            titulo = "¿Cerrar Sesión?",
+            mensaje = "¿Estás seguro que deseas salir del sistema?",
+            textoConfirmar = "Salir",
+            onConfirmar = {}
         )
     }
 }

@@ -21,9 +21,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
 import com.bexai.bexaiinventory.presentation.ui.theme.NaranjaIntenso
 
 // no se ocupa, pero ni idea por si se me ocurre algo
@@ -65,5 +67,13 @@ fun LogoBexai(
             fontSize = (size.value * 0.4f).sp,
             fontWeight = FontWeight.ExtraBold
         )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun LogoBexaiPreview() {
+    BexAInventarioTheme {
+        LogoBexai()
     }
 }

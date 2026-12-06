@@ -19,8 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
 import com.bexai.bexaiinventory.presentation.ui.theme.NaranjaIntenso
 import com.bexai.bexaiinventory.presentation.ui.theme.fonditoSplash
 
@@ -57,5 +59,13 @@ fun TopBar(
         }
         Spacer(Modifier.weight(1f))
         actions()
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun TopBarPreview() {
+    BexAInventarioTheme {
+        TopBar(subtitle = "Operador de Terreno")
     }
 }

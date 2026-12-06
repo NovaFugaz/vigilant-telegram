@@ -26,6 +26,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
 
 
 /*Es basicamente lo mismo, pero le quite el tag, igualmente deje
@@ -60,61 +61,15 @@ fun RoleOptionCard(
     }
 }
 
-//@Composable
-//fun RoleOptionCard(
-//    title: String,
-//    tag: String,
-//    selected: Boolean,
-//    onClick: () -> Unit
-//){
-//    // Deberíamos mover esto a un theme propio de la app una vez que tengamos bien decidido el esquema de colores completo
-//    val borderColor = if (selected) Color(0xFFF97316) else Color(0xFFE2E8F0)
-//    val backgroundColor = if (selected) Color(0xFFFFF7ED) else Color.White
-//
-//    Card(
-//        modifier = Modifier
-//            .fillMaxWidth()
-//            .clickable { onClick() },
-//        shape = RoundedCornerShape(12.dp),
-//        border = BorderStroke(2.dp, borderColor),
-//        colors = CardDefaults.cardColors(containerColor = backgroundColor)
-//    ){
-//        Row(
-//            modifier = Modifier
-//                .padding(16.dp)
-//                .fillMaxWidth(),
-//            verticalAlignment = Alignment.CenterVertically,
-//            horizontalArrangement = Arrangement.SpaceBetween
-//        ) {
-//            Row(verticalAlignment = Alignment.CenterVertically){
-//                RadioButton(
-//                    selected = selected,
-//                    onClick = onClick,
-//                    colors = RadioButtonDefaults.colors(selectedColor = Color(0xFFF97316))
-//                )
-//                Spacer(modifier = Modifier.width(8.dp))
-//                Text(
-//                    text = title,
-//                    fontWeight = FontWeight.Bold,
-//                    color = Color(0xFF1E293B)
-//                )
-//            }
-//        }
-//    }
-//
-//    // Etiqueta secundaria (voy a dejar esto acá, pero estoy pensando si lo sacamos.
-//    // Like, el rol debería estar seleccionado de sistema desde ya.
-//
-//    Surface(
-//        color = if(selected) Color(0xFFFFEDD5) else Color(0xFFF1F5F9),
-//        shape = RoundedCornerShape(4.dp)
-//    ) {
-//        Text(
-//            text = tag,
-//            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-//            fontWeight = FontWeight.Bold,
-//            fontSize = 10.sp,
-//            color = if(selected) Color(0xFFC2410C) else Color(0xFF64748B)
-//        )
-//    }
-//}
+@Preview(showBackground = true)
+@Composable
+fun RoleOptionCardPreview() {
+    BexAInventarioTheme {
+        RoleOptionCard(
+            title = "Operador de Bodega",
+            subtitle = "Conteo físico y movimiento de mercancía",
+            selected = true,
+            onClick = {}
+        )
+    }
+}

@@ -30,9 +30,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.bexai.bexaiinventory.domain.model.Producto
+import com.bexai.bexaiinventory.domain.model.Ubicacion
+import com.bexai.bexaiinventory.domain.model.UnidadMedida
+import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -305,5 +309,32 @@ fun NuevaSolicitudDialog(
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun NuevaSolicitudDialogPreview() {
+    val sampleProducts = listOf(
+        Producto(
+            sku = "SKU-001",
+            ean13 = "7791234567890",
+            nombre = "Harina Granel 1kg",
+            descripcion = "Harina de trigo premium",
+            stockTienda = 15,
+            stockMinimo = 5,
+            unidadMedida = UnidadMedida.Unidades,
+            valor = 1200L,
+            Ubicacion = Ubicacion("A-01", "1", "1", "Principal")
+        )
+    )
+
+    BexAInventarioTheme {
+        NuevaSolicitudDialog(
+            productos = sampleProducts,
+            onDismiss = {},
+            onConfirmarSolicitud = { _, _, _, _, _, _ -> },
+            onConfirmarAlerta = { _, _, _, _, _ -> }
+        )
     }
 }

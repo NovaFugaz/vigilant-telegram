@@ -21,8 +21,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
 import kotlinx.datetime.LocalDateTime
 
 @Composable
@@ -61,5 +63,17 @@ fun SyncStatusCard(
                 Text(if (estaSincronizando) "Procesando..." else "Actualizar")
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun SyncStatusCardPreview() {
+    BexAInventarioTheme {
+        SyncStatusCard(
+            ultimaSincronizacion = LocalDateTime(2025, 5, 10, 15, 0),
+            estaSincronizando = false,
+            onSyncClick = {}
+        )
     }
 }

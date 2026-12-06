@@ -8,8 +8,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
 
 @Composable
 fun EstadoStockBadge(
@@ -44,5 +46,13 @@ fun EstadoStockBadge(
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
         )
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun EstadoStockBadgePreview() {
+    BexAInventarioTheme {
+        EstadoStockBadge(stockTienda = 3, stockMinimo = 5)
     }
 }
