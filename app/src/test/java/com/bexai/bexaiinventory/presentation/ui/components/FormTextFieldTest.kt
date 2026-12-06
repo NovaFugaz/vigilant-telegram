@@ -1,6 +1,9 @@
 package com.bexai.bexaiinventory.presentation.ui.components
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTextInput
@@ -67,5 +70,55 @@ class FormTextFieldTest {
 
         composeTestRule.onNodeWithText("Campo de Prueba").performTextInput("Nuevo Texto")
         assertEquals("Nuevo Texto", textEntered)
+    }
+
+    @Test
+    fun formTextField_withPlaceholder_displaysPlaceholder() {
+        composeTestRule.setContent {
+            BexAInventarioTheme {
+                FormTextField(
+                    value = "",
+                    onValueChange = {},
+                    label = "Campo de Prueba",
+                    placeholder = "Escriba aquí..."
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Campo de Prueba").performClick()
+        composeTestRule.onNodeWithText("Escriba aquí...").assertIsDisplayed()
+    }
+
+    @Test
+    fun formTextField_withLeadingAndTrailingIcons_displaysIcons() {
+        composeTestRule.setContent {
+            BexAInventarioTheme {
+                FormTextField(
+                    value = "Val",
+                    onValueChange = {},
+                    label = "Campo de Prueba",
+                    leadingIcon = Icons.Default.Email,
+                    trailingIcon = { androidx.compose.material3.Text("Suffix") }
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Suffix").assertIsDisplayed()
+    }
+
+    @Test
+    fun formTextField_whenDisabled_isDisplayed() {
+        composeTestRule.setContent {
+            BexAInventarioTheme {
+                FormTextField(
+                    value = "Deshabilitado",
+                    onValueChange = {},
+                    label = "Campo de Prueba",
+                    enabled = false
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Deshabilitado").assertIsDisplayed()
     }
 }

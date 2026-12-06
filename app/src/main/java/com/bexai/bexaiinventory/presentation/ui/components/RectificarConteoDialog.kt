@@ -1,13 +1,16 @@
 package com.bexai.bexaiinventory.presentation.ui.components
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.ui.semantics.Role
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
@@ -23,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -52,7 +56,10 @@ fun RectificarConteoDialog(
             }
         },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(
+                modifier = Modifier.verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
                 // Stock Teórico vs Físico
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -100,22 +107,14 @@ fun RectificarConteoDialog(
 
                 // Selector de Motivo del Descalce
                 Text("Motivo del Descalce:", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                listOf("Merma / Daño", "Error previo", "Traspaso no reg.").forEach { motivo ->
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .selectable(
-                                selected = (motivoSeleccionado == motivo),
-                                onClick = { motivoSeleccionado = motivo },
-                                role = Role.RadioButton
-                            )
-                    ) {
-                        RadioButton(
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    listOf("Merma / Daño", "Error previo", "Traspaso no reg.").forEach { motivo ->
+                        FilterChip(
                             selected = (motivoSeleccionado == motivo),
-                            onClick = null
+                            onClick = { motivoSeleccionado = motivo },
+                            label = { Text(motivo) },
+                            modifier = Modifier.fillMaxWidth()
                         )
-                        Text(motivo, fontSize = 13.sp)
                     }
                 }
             }

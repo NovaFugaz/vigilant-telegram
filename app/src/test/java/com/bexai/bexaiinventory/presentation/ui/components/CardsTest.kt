@@ -319,6 +319,7 @@ class CardsTest {
 
     @Test
     fun stockItemCard_whenStockZero_showsReposicionButton() {
+        var clicked = false
         val prod = Producto(
             sku = "SKU-3002",
             ean13 = "7791234567890",
@@ -335,16 +336,43 @@ class CardsTest {
             BexAInventarioTheme {
                 StockItemCard(
                     producto = prod,
-                    onItemClick = {}
+                    onItemClick = { clicked = true }
                 )
             }
         }
 
-        composeTestRule.onNodeWithText("Reposición").assertExists()
+        composeTestRule.onNodeWithText("Reposición").assertExists().performClick()
+        assertTrue(clicked)
+    }
+
+    @Test
+    fun stockItemCard_withDefaultOnItemClick_doesNotCrash() {
+        val prod = Producto(
+            sku = "SKU-3003",
+            ean13 = "7791234567890",
+            nombre = "Fideos 500g",
+            descripcion = "Fideos spaghettis",
+            stockTienda = 5,
+            stockMinimo = 2,
+            unidadMedida = UnidadMedida.Unidades,
+            valor = 800L,
+            Ubicacion = Ubicacion(pasillo = "A-03", zona = "Principal", estante = "1", nivel = "1")
+        )
+
+        composeTestRule.setContent {
+            BexAInventarioTheme {
+                StockItemCard(
+                    producto = prod
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("SKU-3003").performClick()
     }
 
     @Test
     fun productoItemCard_rendersProductInfoAndContadoBadge() {
+        var clicked = false
         val prod = Producto(
             sku = "SKU-4001",
             ean13 = "7791234567890",
@@ -362,7 +390,7 @@ class CardsTest {
                 ProductoItemCard(
                     producto = prod,
                     contado = true,
-                    onClick = {}
+                    onClick = { clicked = true }
                 )
             }
         }
@@ -370,6 +398,37 @@ class CardsTest {
         composeTestRule.onNodeWithText("SKU-4001").assertIsDisplayed()
         composeTestRule.onNodeWithText("Harina 1kg").assertIsDisplayed()
         composeTestRule.onNodeWithText("✓ Contado").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Harina 1kg").performClick()
+        assertTrue(clicked)
+    }
+
+    @Test
+    fun productoItemCard_whenSeleccionadoAndNotContado_rendersBorderAndNoBadge() {
+        val prod = Producto(
+            sku = "SKU-4002",
+            ean13 = "7791234567890",
+            nombre = "Aceite 1L",
+            descripcion = "Aceite vegetal 1L",
+            stockTienda = 12,
+            stockMinimo = 5,
+            unidadMedida = UnidadMedida.Unidades,
+            valor = 2100L,
+            Ubicacion = Ubicacion("B-01", "1", "1", "Principal")
+        )
+
+        composeTestRule.setContent {
+            BexAInventarioTheme {
+                ProductoItemCard(
+                    producto = prod,
+                    seleccionado = true,
+                    contado = false,
+                    onClick = {}
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("SKU-4002").assertIsDisplayed()
+        composeTestRule.onNodeWithText("✓ Contado").assertDoesNotExist()
     }
 
     @Test
