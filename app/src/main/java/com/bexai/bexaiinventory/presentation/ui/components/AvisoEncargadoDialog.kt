@@ -21,9 +21,12 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import com.bexai.bexaiinventory.R
+import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
 
 @Composable
 fun AvisoEncargadoDialog(
@@ -46,7 +49,7 @@ fun AvisoEncargadoDialog(
                     painter = painterResource(imagen),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxWidth().height(400.dp).clip(RoundedCornerShape(10.dp))
+                    modifier = Modifier.fillMaxWidth().height(240.dp).clip(RoundedCornerShape(10.dp))
                 )
 
                 Spacer(Modifier.height(20.dp))
@@ -65,5 +68,18 @@ fun AvisoEncargadoDialog(
                 )
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun AvisoEncargadoDialogPreview() {
+    BexAInventarioTheme {
+        AvisoEncargadoDialog(
+            imagen = R.drawable.aviso_encargado,
+            mensaje = "Quizás debas contactar con tu encargado de bodega...",
+            textoBoton = "Entendido",
+            onDismiss = {}
+        )
     }
 }

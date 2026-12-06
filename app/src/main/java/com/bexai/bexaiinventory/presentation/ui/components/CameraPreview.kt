@@ -2,19 +2,26 @@ package com.bexai.bexaiinventory.presentation.ui.components
 
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
-import androidx.camera.core.Preview
+import androidx.camera.core.Preview as CameraXPreview
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.mlkit.vision.MlKitAnalyzer
 import androidx.camera.core.ImageAnalysis.COORDINATE_SYSTEM_ORIGINAL
 import androidx.camera.view.PreviewView
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.compose.LocalLifecycleOwner
+import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
 import com.google.mlkit.vision.barcode.BarcodeScannerOptions
 import com.google.mlkit.vision.barcode.BarcodeScanning
 import com.google.mlkit.vision.barcode.common.Barcode
@@ -36,7 +43,7 @@ fun CameraPreview(
                 val cameraProvider = cameraProviderFuture.get()
 
                 // 1. Configurar la previsualización del video
-                val preview = Preview.Builder().build().also {
+                val preview = CameraXPreview.Builder().build().also {
                     it.surfaceProvider = previewView.surfaceProvider
                 }
 
@@ -87,4 +94,19 @@ fun CameraPreview(
             previewView
         }
     )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun CameraPreviewPlaceholderPreview() {
+    BexAInventarioTheme {
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(Color.Black),
+            contentAlignment = Alignment.Center
+        ) {
+            Text("Vista previa de cámara (Simulación)", color = Color.White)
+        }
+    }
 }

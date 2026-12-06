@@ -24,9 +24,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bexai.bexaiinventory.domain.model.CapacidadCentro
+import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
 
 @Composable
 fun CapacidadCentroCard(
@@ -132,5 +134,18 @@ fun CapacidadCentroCard(
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun CapacidadCentroCardPreview() {
+    BexAInventarioTheme {
+        CapacidadCentroCard(
+            capacidades = listOf(
+                CapacidadCentro(1, "Bodega Central", 15000, 20000, 75, "#16A34A"),
+                CapacidadCentro(2, "Sucursal Norte", 9500, 10000, 95, "#EA580C")
+            )
+        )
     }
 }

@@ -21,9 +21,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bexai.bexaiinventory.data.local.dao.DiferenciaStockInfo
+import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
 
 @Composable
 fun DiferenciaItemCard(
@@ -155,5 +157,29 @@ fun DiferenciaItemCard(
                 }
             }
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun DiferenciaItemCardPreview() {
+    BexAInventarioTheme {
+        DiferenciaItemCard(
+            diferenciaInfo = DiferenciaStockInfo(
+                id = 101,
+                sku = "SKU-5002",
+                nombreProducto = "Aceite Vegetal 1L",
+                descripcion = "Aceite de maravilla para cocina",
+                stockTeorico = 50,
+                conteoFisico = 42,
+                diferencia = -8,
+                motivo = "Merma / Daño",
+                fechaIso = "2025-05-10",
+                pasillo = "B-03",
+                estante = "E-02",
+                nivel = "N-01",
+                zona = "Z-02"
+            )
+        )
     }
 }

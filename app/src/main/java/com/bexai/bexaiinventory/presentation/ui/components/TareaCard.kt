@@ -23,10 +23,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.bexai.bexaiinventory.domain.model.AccionTarea
 import com.bexai.bexaiinventory.domain.model.Tarea
+import com.bexai.bexaiinventory.domain.model.TipoTarea
+import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
 
 @Composable
 fun TareaCard(
@@ -81,5 +84,26 @@ fun TareaCard(
                 containerColor = if (urgente) colores.error else colores.primary
             )
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun TareaCardPreview() {
+    val sampleTarea = Tarea(
+        id = 1,
+        titulo = "Conteo Pasillo A-01",
+        detalle = "12 SKUs pendientes de revisión",
+        accion = AccionTarea.INICIAR,
+        tipo = TipoTarea.CONTEO,
+        pasillo = "A-01",
+        deAlerta = false
+    )
+
+    BexAInventarioTheme {
+        TareaCard(
+            tarea = sampleTarea,
+            onClick = {}
+        )
     }
 }

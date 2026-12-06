@@ -6,6 +6,12 @@ plugins {
     jacoco
 }
 
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(17))
+    }
+}
+
 android {
     namespace = "com.bexai.bexaiinventory"
     compileSdk {
@@ -34,8 +40,8 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
         compose = true
@@ -43,6 +49,7 @@ android {
 
     testOptions {
         unitTests.isReturnDefaultValues = true
+        unitTests.isIncludeAndroidResources = true
     }
 }
 
@@ -128,6 +135,12 @@ tasks.withType<Test> {
     }
 }
 
+tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
+}
+
 tasks.register<JacocoReport>("jacocoReporte") {
     dependsOn("testDebugUnitTest")
 
@@ -164,7 +177,7 @@ tasks.register<JacocoReport>("jacocoReporte") {
         "**/*DTO*",
         "**/domain/model/**",
         "**/di/**",
-        "**/presentation/ui/**",
+        "**/presentation/ui/view/**",
         "**/presentation/navigation/**",
         "**/*ComposableSingletons*",
         "**/data/remote/api/**",
@@ -191,7 +204,10 @@ tasks.register<JacocoReport>("jacocoReporte") {
     sourceDirectories.setFrom(files("src/main/java", "src/main/kotlin"))
 
     executionData.setFrom(
-        fileTree(layout.buildDirectory) {
+        fileTree(layout.buildDirectory.dir("outputs/unit_test_code_coverage")) {
+            include("**/*.exec", "**/*.ec")
+        },
+        fileTree(layout.buildDirectory.dir("jacoco")) {
             include("**/*.exec", "**/*.ec")
         }
     )

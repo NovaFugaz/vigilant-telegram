@@ -2,6 +2,8 @@ package com.bexai.bexaiinventory.presentation.ui.components
 
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -10,6 +12,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.tooling.preview.Preview
+import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
 
 @Composable
 fun FormTextField(
@@ -49,4 +53,17 @@ fun FormTextField(
         // este es para que no le hagan enter a los textfield
         singleLine = true
     )
+}
+
+@Preview(showBackground = true)
+@Composable
+fun FormTextFieldPreview() {
+    BexAInventarioTheme {
+        FormTextField(
+            value = "usuario@bexai.com",
+            onValueChange = {},
+            label = "Correo Electrónico",
+            leadingIcon = Icons.Default.Email
+        )
+    }
 }

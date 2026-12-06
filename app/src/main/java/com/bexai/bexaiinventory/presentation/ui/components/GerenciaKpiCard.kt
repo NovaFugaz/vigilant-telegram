@@ -19,8 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
 
 @Composable
 fun GerenciaKpiCard(
@@ -106,5 +108,22 @@ fun GerenciaKpiCard(
                 trackColor = Color(0xFFE2E8F0)
             )
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun GerenciaKpiCardPreview() {
+    BexAInventarioTheme {
+        GerenciaKpiCard(
+            titulo = "Capacidad de Bodega",
+            valorPrincipal = "85%",
+            badgeTexto = "Óptimo",
+            badgeColorContainer = Color(0xFFDCFCE7),
+            badgeColorContent = Color(0xFF166534),
+            subtexto = "Capacidad: 17.000 / 20.000 u.",
+            progreso = 0.85f,
+            progresoColor = Color(0xFF16A34A)
+        )
     }
 }

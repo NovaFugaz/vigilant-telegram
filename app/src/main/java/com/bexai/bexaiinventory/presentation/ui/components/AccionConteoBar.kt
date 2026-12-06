@@ -9,7 +9,9 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
 
 @Composable
 fun AccionesConteoBar(
@@ -38,5 +40,17 @@ fun AccionesConteoBar(
         ) {
             Text("Volver al inicio")
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun AccionesConteoBarPreview() {
+    BexAInventarioTheme {
+        AccionesConteoBar(
+            textoConfirmar = "Confirmar Conteo (15 productos)",
+            onConfirmar = {},
+            onVolver = {}
+        )
     }
 }

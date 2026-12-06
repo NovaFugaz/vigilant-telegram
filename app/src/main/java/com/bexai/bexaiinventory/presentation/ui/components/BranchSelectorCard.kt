@@ -13,8 +13,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
 
 @Composable
 fun BranchSelectorCard(
@@ -43,5 +45,16 @@ fun BranchSelectorCard(
                 fontSize = 15.sp // Juro que me paso confundiendo entre sp y dp, xD.
             )
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun BranchSelectorCardPreview() {
+    BexAInventarioTheme {
+        BranchSelectorCard(
+            sucursalNombre = "Sucursal Central Santiago",
+            onClick = {}
+        )
     }
 }

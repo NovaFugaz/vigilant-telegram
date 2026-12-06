@@ -11,8 +11,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
 
 @Composable
 fun MetricasCard(
@@ -36,5 +38,17 @@ fun MetricasCard(
                     if (esAlerta) Color.Red else MaterialTheme.colorScheme.onSurface
             )
         }
+    }
+}
+
+@Preview(showBackground = true)
+@Composable
+fun MetricasCardPreview() {
+    BexAInventarioTheme {
+        MetricasCard(
+            titulo = "Productos Contados",
+            valor = "128 / 150",
+            esAlerta = false
+        )
     }
 }

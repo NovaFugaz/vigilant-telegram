@@ -12,7 +12,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.core.content.ContextCompat
+import com.bexai.bexaiinventory.presentation.ui.theme.BexAInventarioTheme
 
 @Composable
 fun RequestCameraPermission(onPermissionGranted: @Composable () -> Unit){
@@ -45,4 +47,14 @@ fun RequestCameraPermission(onPermissionGranted: @Composable () -> Unit){
             Text("Se requieren permisos de la cámara.")
         }
     }
+
+@Preview(showBackground = true)
+@Composable
+fun RequestCameraPermissionPreview() {
+    BexAInventarioTheme {
+        RequestCameraPermission {
+            Text("Permiso otorgado - Vista de prueba")
+        }
+    }
+}
 
