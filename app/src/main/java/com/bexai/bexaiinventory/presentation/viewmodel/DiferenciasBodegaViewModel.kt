@@ -56,7 +56,7 @@ class DiferenciasBodegaViewModel(application: Application) : AndroidViewModel(ap
     private fun cargarDatos() {
         viewModelScope.launch {
             _uiState.update { it.copy(cargando = true) }
-            repository.seedConteos()
+            repository.seedConteos(getApplication())
             repository.obtenerDescalces(sucursalId = 1).collect { lista ->
                 _uiState.update {
                     it.copy(
@@ -82,14 +82,14 @@ class DiferenciasBodegaViewModel(application: Application) : AndroidViewModel(ap
 
     fun aprobarAjuste(id: Int, sku: String, nuevoStock: Int) {
         viewModelScope.launch {
-            repository.aprobarAjuste(id, sku, nuevoStock)
+            repository.aprobarAjuste(id, sku, nuevoStock, getApplication())
             _uiState.update { it.copy(mensajeNotificacion = "Ajuste de stock aprobado para $sku") }
         }
     }
 
     fun rechazarAjuste(id: Int) {
         viewModelScope.launch {
-            repository.rechazarAjuste(id)
+            repository.rechazarAjuste(id, getApplication())
             _uiState.update { it.copy(mensajeNotificacion = "Ajuste de conteo rechazado") }
         }
     }

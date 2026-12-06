@@ -134,4 +134,14 @@ class SolicitudReposicionRepositoryTest {
 
         coVerify { solicitudDao.insertarSolicitudes(MockData.solicitudesIniciales) }
     }
+
+    @Test
+    fun `actualizarEstadoSolicitud actualiza DAO local e invoca API`() = runTest {
+        coEvery { api.actualizarEstadoSolicitud(10L, "Completada") } returns Response.success<SolicitudResponseDto>(null)
+
+        repo().actualizarEstadoSolicitud(10, "Completada")
+
+        coVerify { solicitudDao.actualizarEstado(10, "Completada") }
+        coVerify { api.actualizarEstadoSolicitud(10L, "Completada") }
+    }
 }

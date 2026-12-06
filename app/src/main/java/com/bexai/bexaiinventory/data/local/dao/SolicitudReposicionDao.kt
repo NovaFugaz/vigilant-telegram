@@ -21,4 +21,7 @@ interface SolicitudReposicionDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertarSolicitud(solicitud: SolicitudReposicionEntity)
+
+    @Query("UPDATE solicitudes_reposicion SET estado = :nuevoEstado WHERE id = :id")
+    suspend fun actualizarEstado(id: Int, nuevoEstado: String)
 }

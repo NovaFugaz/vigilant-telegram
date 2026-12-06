@@ -2,12 +2,15 @@ package com.bexai.bexaiinventory.data.remote.api
 
 import com.bexai.bexaiinventory.data.remote.dto.AlertaRequestDto
 import com.bexai.bexaiinventory.data.remote.dto.AlertaResponseDto
+import com.bexai.bexaiinventory.data.remote.dto.ConteoFisicoRequestDto
+import com.bexai.bexaiinventory.data.remote.dto.ConteoFisicoResponseDto
 import com.bexai.bexaiinventory.data.remote.dto.PageResponseDto
 import com.bexai.bexaiinventory.data.remote.dto.ProductoDto
 import com.bexai.bexaiinventory.data.remote.dto.SolicitudRequestDto
 import com.bexai.bexaiinventory.data.remote.dto.SolicitudResponseDto
 import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.PATCH
 import retrofit2.http.POST
@@ -59,4 +62,33 @@ interface InventoryApiService {
     suspend fun emitirSolicitud(
         @Body request: SolicitudRequestDto
     ): Response<SolicitudResponseDto>
+
+    @PATCH("api/inventory/solicitudes/{id}/estado")
+    suspend fun actualizarEstadoSolicitud(
+        @Path("id") id: Long,
+        @Query("estado") estado: String
+    ): Response<SolicitudResponseDto>
+
+    // Conteos y descalces de bodega
+    @GET("api/inventory/conteos")
+    suspend fun listarConteos(
+        @Query("sucursalId") sucursalId: Long = 1L
+    ): Response<List<ConteoFisicoResponseDto>>
+
+    @POST("api/inventory/conteos")
+    suspend fun registrarConteo(
+        @Body request: ConteoFisicoRequestDto
+    ): Response<ConteoFisicoResponseDto>
+
+    @POST("api/inventory/conteos/{id}/aprobar")
+    suspend fun aprobarConteo(
+        @Path("id") id: Long,
+        @Query("sku") sku: String,
+        @Query("nuevoStock") nuevoStock: Int
+    ): Response<Unit>
+
+    @DELETE("api/inventory/conteos/{id}")
+    suspend fun rechazarConteo(
+        @Path("id") id: Long
+    ): Response<Unit>
 }
