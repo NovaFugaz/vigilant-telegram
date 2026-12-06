@@ -204,7 +204,10 @@ tasks.register<JacocoReport>("jacocoReporte") {
     sourceDirectories.setFrom(files("src/main/java", "src/main/kotlin"))
 
     executionData.setFrom(
-        fileTree(layout.buildDirectory) {
+        fileTree(layout.buildDirectory.dir("outputs/unit_test_code_coverage")) {
+            include("**/*.exec", "**/*.ec")
+        },
+        fileTree(layout.buildDirectory.dir("jacoco")) {
             include("**/*.exec", "**/*.ec")
         }
     )

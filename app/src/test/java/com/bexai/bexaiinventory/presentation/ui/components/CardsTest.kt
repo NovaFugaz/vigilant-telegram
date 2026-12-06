@@ -184,4 +184,82 @@ class CardsTest {
         composeTestRule.onNodeWithText(Turno.MANANA.titulo).assertIsDisplayed()
         composeTestRule.onNodeWithText("TU TURNO").assertIsDisplayed()
     }
+
+    @Test
+    fun stockItemCard_rendersStockProductDetails() {
+        val prod = Producto(
+            sku = "SKU-3001",
+            ean13 = "7791234567890",
+            nombre = "Azúcar Flor 500g",
+            descripcion = "Azúcar impalpable para repostería",
+            stockTienda = 15,
+            stockMinimo = 5,
+            unidadMedida = UnidadMedida.Unidades,
+            valor = 990L,
+            Ubicacion = Ubicacion(pasillo = "A-02", zona = "Secundaria", estante = "1", nivel = "1")
+        )
+
+        composeTestRule.setContent {
+            BexAInventarioTheme {
+                StockItemCard(
+                    producto = prod,
+                    onItemClick = {}
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("SKU-3001").assertExists()
+        composeTestRule.onNodeWithText("Azúcar Flor 500g").assertExists()
+        composeTestRule.onNodeWithText("Pasillo A-02", substring = true).assertExists()
+        composeTestRule.onNodeWithText("Ver Ficha").assertExists()
+    }
+
+    @Test
+    fun productoItemCard_rendersProductInfoAndContadoBadge() {
+        val prod = Producto(
+            sku = "SKU-4001",
+            ean13 = "7791234567890",
+            nombre = "Harina 1kg",
+            descripcion = "Harina de trigo 1kg",
+            stockTienda = 25,
+            stockMinimo = 10,
+            unidadMedida = UnidadMedida.Unidades,
+            valor = 1200L,
+            Ubicacion = Ubicacion("A-01", "1", "1", "Principal")
+        )
+
+        composeTestRule.setContent {
+            BexAInventarioTheme {
+                ProductoItemCard(
+                    producto = prod,
+                    contado = true,
+                    onClick = {}
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("SKU-4001").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Harina 1kg").assertIsDisplayed()
+        composeTestRule.onNodeWithText("✓ Contado").assertIsDisplayed()
+    }
+
+    @Test
+    fun roleOptionCard_rendersTitleAndSubtitle() {
+        var clicked = false
+        composeTestRule.setContent {
+            BexAInventarioTheme {
+                RoleOptionCard(
+                    title = "Operador Terreno",
+                    subtitle = "Encargado de inventario en pasillo",
+                    selected = true,
+                    onClick = { clicked = true }
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Operador Terreno").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Encargado de inventario en pasillo").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Operador Terreno").performClick()
+        assertTrue(clicked)
+    }
 }

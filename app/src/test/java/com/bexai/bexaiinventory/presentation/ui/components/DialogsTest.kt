@@ -84,4 +84,68 @@ class DialogsTest {
         composeTestRule.onNodeWithText("Harina Granel 1kg").assertIsDisplayed()
         composeTestRule.onNodeWithText("Confirmar Rectificación").assertIsDisplayed()
     }
+
+    @Test
+    fun nuevaSolicitudDialog_displaysTitleAndForm() {
+        val sampleProducts = listOf(
+            Producto(
+                sku = "SKU-001",
+                ean13 = "7791234567890",
+                nombre = "Harina Granel 1kg",
+                descripcion = "Harina de trigo premium 1kg",
+                stockTienda = 20,
+                stockMinimo = 5,
+                unidadMedida = UnidadMedida.Unidades,
+                valor = 1200L,
+                Ubicacion = Ubicacion("A-01", "1", "1", "Principal")
+            )
+        )
+
+        composeTestRule.setContent {
+            BexAInventarioTheme {
+                NuevaSolicitudDialog(
+                    productos = sampleProducts,
+                    onDismiss = {},
+                    onConfirmarSolicitud = { _, _, _, _, _, _ -> },
+                    onConfirmarAlerta = { _, _, _, _, _ -> }
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Solicitar Reposición").assertExists()
+        composeTestRule.onNodeWithText("SKU-001 - Harina Granel 1kg").assertExists()
+        composeTestRule.onNodeWithText("Enviar Solicitud").assertExists()
+    }
+
+    @Test
+    fun nuevaSolicitudDialog_whenAlertaManual_displaysAlertaForm() {
+        val sampleProducts = listOf(
+            Producto(
+                sku = "SKU-001",
+                ean13 = "7791234567890",
+                nombre = "Harina Granel 1kg",
+                descripcion = "Harina de trigo premium 1kg",
+                stockTienda = 20,
+                stockMinimo = 5,
+                unidadMedida = UnidadMedida.Unidades,
+                valor = 1200L,
+                Ubicacion = Ubicacion("A-01", "1", "1", "Principal")
+            )
+        )
+
+        composeTestRule.setContent {
+            BexAInventarioTheme {
+                NuevaSolicitudDialog(
+                    productos = sampleProducts,
+                    esAlertaManual = true,
+                    onDismiss = {},
+                    onConfirmarSolicitud = { _, _, _, _, _, _ -> },
+                    onConfirmarAlerta = { _, _, _, _, _ -> }
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Alerta de Quiebre").assertExists()
+        composeTestRule.onNodeWithText("Emitir Alerta").assertExists()
+    }
 }
