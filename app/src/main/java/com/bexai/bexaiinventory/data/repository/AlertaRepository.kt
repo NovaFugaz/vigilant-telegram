@@ -36,7 +36,8 @@ class AlertaRepository @Inject constructor(
 
     suspend fun syncAlertasDesdeApi(context: Context? = null): Result<Unit> {
         return try {
-            val api = resolveApi(context) ?: return Result.failure(IllegalStateException("API no disponible"))
+            val api = resolveApi(context)
+                ?: return Result.failure(IllegalStateException("API no disponible"))
             val response = api.listarAlertas()
             if (response.isSuccessful && response.body() != null) {
                 val dtos = response.body()!!
@@ -87,9 +88,21 @@ class AlertaRepository @Inject constructor(
                     stockActual = entity.stockActual,
                     stockRequerido = entity.stockRequerido,
                     ubicacionNombre = entity.ubicacionNombre,
-                    severidad = try { SeveridadAlerta.valueOf(entity.severidadAlerta) } catch (_: Exception) { SeveridadAlerta.ADVERTENCIA_PREVENTIVA },
-                    fecha = try { LocalDate.parse(entity.fechaIso) } catch (_: Exception) { LocalDate(2026, 12, 4) },
-                    hora = try { LocalTime.parse(entity.horaIso) } catch (_: Exception) { LocalTime(15, 0, 0) },
+                    severidad = try {
+                        SeveridadAlerta.valueOf(entity.severidadAlerta)
+                    } catch (_: Exception) {
+                        SeveridadAlerta.ADVERTENCIA_PREVENTIVA
+                    },
+                    fecha = try {
+                        LocalDate.parse(entity.fechaIso)
+                    } catch (_: Exception) {
+                        LocalDate(2026, 12, 4)
+                    },
+                    hora = try {
+                        LocalTime.parse(entity.horaIso)
+                    } catch (_: Exception) {
+                        LocalTime(15, 0, 0)
+                    },
                     atendida = entity.atendida
                 )
             }
@@ -104,6 +117,16 @@ class AlertaRepository @Inject constructor(
         try {
             val api = resolveApi(context)
             api?.atenderAlerta(alertaId)
+        } catch (_: Exception) {
+        }
+    }
+
+    suspend fun eliminarAlerta(alertaId: String, context: Context? = null) {
+        alertaDao.eliminarAlerta(alertaId)
+
+        try {
+            val api = resolveApi(context)
+            api?.eliminarAlerta(alertaId)
         } catch (_: Exception) {
         }
     }

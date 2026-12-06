@@ -8,6 +8,7 @@ import com.bexai.bexaiinventory.data.local.entity.SolicitudReposicionEntity
 import com.bexai.bexaiinventory.data.local.seed.MockData
 import com.bexai.bexaiinventory.data.remote.api.InventoryApiService
 import com.bexai.bexaiinventory.data.remote.dto.AlertaRequestDto
+import com.bexai.bexaiinventory.data.remote.dto.EstadoRequestDto
 import com.bexai.bexaiinventory.data.remote.dto.SolicitudRequestDto
 import com.bexai.bexaiinventory.di.RepositoryEntryPoint
 import dagger.hilt.android.EntryPointAccessors
@@ -123,7 +124,10 @@ class SolicitudReposicionRepository @Inject constructor(
         solicitudReposicionDao.actualizarEstado(id, nuevoEstado)
         try {
             val api = resolveApi(context)
-            api?.actualizarEstadoSolicitud(id.toLong(), nuevoEstado)
+            if (api != null) {
+                val request = EstadoRequestDto(estado = nuevoEstado)
+                api.cambiarEstadoSolicitud(id.toLong(), request)
+            }
         } catch (_: Exception) {
         }
     }

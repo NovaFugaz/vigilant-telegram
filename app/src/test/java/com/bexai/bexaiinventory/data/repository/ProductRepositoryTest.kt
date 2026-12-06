@@ -4,6 +4,7 @@ import com.bexai.bexaiinventory.data.local.dao.ProductoDao
 import com.bexai.bexaiinventory.data.local.entity.ProductoEntity
 import com.bexai.bexaiinventory.data.local.seed.MockData
 import com.bexai.bexaiinventory.data.remote.api.InventoryApiService
+import com.bexai.bexaiinventory.data.remote.dto.ActualizarStockRequestDto
 import com.bexai.bexaiinventory.data.remote.dto.PageResponseDto
 import com.bexai.bexaiinventory.data.remote.dto.ProductoDto
 import com.bexai.bexaiinventory.domain.model.UnidadMedida
@@ -126,14 +127,54 @@ class ProductoRepositoryTest {
     }
 
     @Test
-    fun `guardarProducto y actualizarStock delegan al DAO`() = runTest {
-        val repo = ProductoRepository(dao)
+    fun `guardarProducto delega al DAO`() = runTest {
         val entity = productoEntity("S1")
 
-        repo.guardarProducto(entity)
-        repo.actualizarStock("S1", 7)
+        ProductoRepository(dao).guardarProducto(entity)
 
         coVerify { dao.insertarProductos(listOf(entity)) }
+    }
+
+    @Test
+    fun `actualizarStock envia DTO a la api y actualiza Room si tiene exito`() = runTest {
+        val requestEsperado = ActualizarStockRequestDto(sucursalId = 2, nuevoStock = 7)
+        coEvery { api.actualizarStock("S1", requestEsperado) } returns
+                Response.success(ProductoDto(sku = "S1", nombre = "Leche"))
+
+        val result = ProductoRepository(dao, api).actualizarStock(
+            sku = "S1",
+            nuevoStock = 7,
+            sucursalId = 2
+        )
+
+        result.isSuccess shouldBe true
+        coVerify { api.actualizarStock("S1", requestEsperado) }
+        coVerify { dao.actualizarStock("S1", 7) }
+    }
+
+    @Test
+    fun `actualizarStock devuelve failure y no actualiza Room si la api falla`() = runTest {
+        coEvery { api.actualizarStock(any(), any()) } returns httpError(500)
+
+        val result = ProductoRepository(dao, api).actualizarStock(
+            sku = "S1",
+            nuevoStock = 7,
+            sucursalId = 1
+        )
+
+        result.isFailure shouldBe true
+        coVerify(exactly = 0) { dao.actualizarStock(any(), any()) }
+    }
+
+    @Test
+    fun `actualizarStock sin api disponible actualiza solo Room`() = runTest {
+        val result = ProductoRepository(dao, null).actualizarStock(
+            sku = "S1",
+            nuevoStock = 7,
+            sucursalId = 1
+        )
+
+        result.isSuccess shouldBe true
         coVerify { dao.actualizarStock("S1", 7) }
     }
 }

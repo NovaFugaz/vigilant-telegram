@@ -52,4 +52,10 @@ class AlertasViewModel(application: Application) : AndroidViewModel(application)
             repository.atenderAlerta(alertaId, getApplication())
         }
     }
+
+    fun eliminarAlerta(alertaId: String) {
+        viewModelScope.launch {
+            repository.eliminarAlerta(alertaId, getApplication())
+        }
+    }
 }

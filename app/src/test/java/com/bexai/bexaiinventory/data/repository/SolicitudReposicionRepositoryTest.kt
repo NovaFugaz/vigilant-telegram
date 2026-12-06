@@ -8,6 +8,7 @@ import com.bexai.bexaiinventory.data.local.seed.MockData
 import com.bexai.bexaiinventory.data.remote.api.InventoryApiService
 import com.bexai.bexaiinventory.data.remote.dto.AlertaRequestDto
 import com.bexai.bexaiinventory.data.remote.dto.AlertaResponseDto
+import com.bexai.bexaiinventory.data.remote.dto.EstadoRequestDto
 import com.bexai.bexaiinventory.data.remote.dto.SolicitudRequestDto
 import com.bexai.bexaiinventory.data.remote.dto.SolicitudResponseDto
 import com.bexai.bexaiinventory.httpError
@@ -136,12 +137,22 @@ class SolicitudReposicionRepositoryTest {
     }
 
     @Test
-    fun `actualizarEstadoSolicitud actualiza DAO local e invoca API`() = runTest {
-        coEvery { api.actualizarEstadoSolicitud(10L, "Completada") } returns Response.success<SolicitudResponseDto>(null)
+    fun `actualizarEstadoSolicitud actualiza DAO local e invoca API con EstadoRequestDto`() = runTest {
+        val requestEsperado = EstadoRequestDto(estado = "Completada")
+        coEvery { api.cambiarEstadoSolicitud(10L, requestEsperado) } returns Response.success<SolicitudResponseDto>(null)
 
         repo().actualizarEstadoSolicitud(10, "Completada")
 
         coVerify { solicitudDao.actualizarEstado(10, "Completada") }
-        coVerify { api.actualizarEstadoSolicitud(10L, "Completada") }
+        coVerify { api.cambiarEstadoSolicitud(10L, requestEsperado) }
+    }
+
+    @Test
+    fun `actualizarEstadoSolicitud tolera fallo de red y mantiene estado local`() = runTest {
+        coEvery { api.cambiarEstadoSolicitud(any(), any()) } throws RuntimeException("sin red")
+
+        repo().actualizarEstadoSolicitud(10, "Completada")
+
+        coVerify { solicitudDao.actualizarEstado(10, "Completada") }
     }
 }

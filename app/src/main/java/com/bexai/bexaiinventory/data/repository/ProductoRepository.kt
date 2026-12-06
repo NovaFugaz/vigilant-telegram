@@ -7,6 +7,7 @@ import com.bexai.bexaiinventory.data.local.seed.MockData
 import com.bexai.bexaiinventory.data.mapper.toDomain
 import com.bexai.bexaiinventory.data.mapper.toEntity
 import com.bexai.bexaiinventory.data.remote.api.InventoryApiService
+import com.bexai.bexaiinventory.data.remote.dto.ActualizarStockRequestDto
 import com.bexai.bexaiinventory.di.RepositoryEntryPoint
 import com.bexai.bexaiinventory.domain.model.Producto
 import dagger.hilt.android.EntryPointAccessors
@@ -90,7 +91,34 @@ class ProductoRepository @Inject constructor(
         productoDao.insertarProductos(listOf(productoEntity))
     }
 
-    suspend fun actualizarStock(sku: String, nuevoStock: Int) {
-        productoDao.actualizarStock(sku, nuevoStock)
+    suspend fun actualizarStock(
+        sku: String,
+        nuevoStock: Int,
+        sucursalId: Int,
+        context: Context? = null
+    ): Result<Unit> {
+        return try {
+            val api = resolveApi(context)
+            if (api != null) {
+                val request = ActualizarStockRequestDto(
+                    sucursalId = sucursalId,
+                    nuevoStock = nuevoStock
+                )
+                val response = api.actualizarStock(sku, request)
+
+                if (response.isSuccessful) {
+                    productoDao.actualizarStock(sku, nuevoStock)
+                    Result.success(Unit)
+                } else {
+                    Result.failure(Exception("Error HTTP ${response.code()}: ${response.message()}"))
+                }
+            } else {
+                productoDao.actualizarStock(sku, nuevoStock)
+                Result.success(Unit)
+            }
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
     }
+
 }

@@ -90,12 +90,16 @@ class ScannerViewModel(
 
     fun rectificarStockProducto(sku: String, nuevoStock: Int) {
         viewModelScope.launch {
-            // Actualizamos en la base de datos SQLite con Room
-            repository.actualizarStock(sku, nuevoStock)
+            repository.actualizarStock(
+                sku = sku,
+                nuevoStock = nuevoStock,
+                sucursalId = 1,
+                context = getApplication()
+            )
 
             // Refrescamos el producto en pantalla
             val codigo = _uiState.value.codigoEscaneado ?: sku
-            val productoActualizado = repository.buscarPorCodigo(codigo, sucursalId = 1)
+            val productoActualizado = repository.buscarPorCodigo(codigo, sucursalId = 1, context = getApplication())
 
             _uiState.update {
                 it.copy(

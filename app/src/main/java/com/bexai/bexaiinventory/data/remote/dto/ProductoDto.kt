@@ -12,3 +12,8 @@ data class ProductoDto(
     @SerializedName("stockMinimo") val stockMinimo: Int? = null,
     @SerializedName("activo") val activo: Boolean? = true
 )
+
+data class ActualizarStockRequestDto(
+    @SerializedName("sucursalId") val sucursalId: Int,
+    @SerializedName("nuevoStock") val nuevoStock: Int
+)
