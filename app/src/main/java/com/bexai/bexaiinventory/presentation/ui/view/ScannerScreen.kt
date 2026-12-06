@@ -7,14 +7,22 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FlashOff
+import androidx.compose.material.icons.filled.FlashOn
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -48,6 +56,10 @@ fun ScannerScreen(
     val context = LocalContext.current
     val uiState by viewModel.uiState.collectAsState()
 
+    // Estado del flash: si está prendido y si el dispositivo tiene flash
+    var flashActivo by remember { mutableStateOf(false) }
+    var tieneFlash by remember { mutableStateOf(false) }
+
     // Verificación de permisos
     var hasCameraPermission by remember {
         mutableStateOf(
@@ -76,6 +88,8 @@ fun ScannerScreen(
         Box(Modifier.fillMaxSize()) {
             // Llamamos al componente de preview de la cámara con escáner automático
             CameraPreview(
+                flashActivo = flashActivo,
+                onFlashDisponible = { tieneFlash = it },
                 onCodigoEscaneado = { codigoDetectado ->
                     if (uiState.codigoEscaneado != codigoDetectado) {
                         VibrationHelper.vibrarConfirmacion(context)
@@ -92,15 +106,41 @@ fun ScannerScreen(
                 verticalArrangement = Arrangement.SpaceBetween,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Surface(
-                    color = Color.Black.copy(alpha = 0.6f),
-                    shape = MaterialTheme.shapes.medium
+                // Barra superior: instrucción + botón de flash
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(
-                        text = "Alinee el código de barras o QR",
-                        color = Color.White,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
-                    )
+                    Surface(
+                        modifier = Modifier.weight(1f),
+                        color = Color.Black.copy(alpha = 0.6f),
+                        shape = MaterialTheme.shapes.medium
+                    ) {
+                        Text(
+                            text = "Alinee el código de barras o QR",
+                            color = Color.White,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)
+                        )
+                    }
+
+                    if (tieneFlash) {
+                        Spacer(modifier = Modifier.width(8.dp))
+                        IconButton(
+                            onClick = { flashActivo = !flashActivo },
+                            colors = IconButtonDefaults.iconButtonColors(
+                                containerColor = if (flashActivo) Color(0xFFFACC15)
+                                else Color.Black.copy(alpha = 0.6f),
+                                contentColor = if (flashActivo) Color.Black else Color.White
+                            )
+                        ) {
+                            Icon(
+                                imageVector = if (flashActivo) Icons.Filled.FlashOn
+                                else Icons.Filled.FlashOff,
+                                contentDescription = if (flashActivo) "Apagar flash"
+                                else "Encender flash"
+                            )
+                        }
+                    }
                 }
 
                 // Tarjeta flotante inferior con información del producto o QR detectado
