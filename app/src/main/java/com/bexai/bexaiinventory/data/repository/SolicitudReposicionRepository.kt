@@ -75,10 +75,9 @@ class SolicitudReposicionRepository @Inject constructor(
     }
 
     suspend fun emitirSolicitud(solicitud: SolicitudReposicionEntity, context: Context? = null) {
-        // Respuesta inmediata en Room (Offline-First)
-        solicitudReposicionDao.insertarSolicitud(solicitud)
+        var solicitudAGuardar = solicitud
 
-        // Sincronización remota
+        // Sincronización remota para persistir en Room con el ID real del servidor
         try {
             val api = resolveApi(context)
             if (api != null) {
@@ -91,10 +90,21 @@ class SolicitudReposicionRepository @Inject constructor(
                     observacion = solicitud.observacion,
                     sucursalId = solicitud.sucursalId.toLong()
                 )
-                api.emitirSolicitud(req)
+                val res = api.emitirSolicitud(req)
+                val dto = if (res.isSuccessful) res.body() else null
+                if (dto != null) {
+                    solicitudAGuardar = solicitud.copy(
+                        id = dto.id.toInt(),
+                        estado = dto.estado ?: solicitud.estado,
+                        fechaIso = dto.fechaIso ?: solicitud.fechaIso
+                    )
+                }
             }
         } catch (_: Exception) {
+            // Fallback offline: se guarda el registro localmente
         }
+
+        solicitudReposicionDao.insertarSolicitud(solicitudAGuardar)
     }
 
     suspend fun emitirAlertaManual(alerta: AlertaEntity, context: Context? = null) {

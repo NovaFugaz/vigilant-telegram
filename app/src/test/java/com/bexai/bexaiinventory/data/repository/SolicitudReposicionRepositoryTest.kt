@@ -50,6 +50,30 @@ class SolicitudReposicionRepositoryTest {
     }
 
     @Test
+    fun `emitirSolicitud guarda en Room con el id remoto cuando el servidor responde con DTO`() = runTest {
+        val remoto = SolicitudResponseDto(
+            id = 77L,
+            sku = "S1",
+            nombreProducto = "Leche",
+            cantidad = 5,
+            destino = "Bodega Central",
+            prioridad = "Urgente",
+            observacion = "obs",
+            estado = "Pendiente",
+            fechaIso = "2026-12-06",
+            sucursalId = 2L
+        )
+        coEvery { api.emitirSolicitud(any()) } returns Response.success(remoto)
+
+        repo().emitirSolicitud(solicitud)
+
+        val slot = slot<SolicitudReposicionEntity>()
+        coVerify { solicitudDao.insertarSolicitud(capture(slot)) }
+        slot.captured.id shouldBe 77
+        slot.captured.fechaIso shouldBe "2026-12-06"
+    }
+
+    @Test
     fun `emitirSolicitud no propaga errores de red y conserva el dato local`() = runTest {
         coEvery { api.emitirSolicitud(any()) } throws RuntimeException("sin red")
 
