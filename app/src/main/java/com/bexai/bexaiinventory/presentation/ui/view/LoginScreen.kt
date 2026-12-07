@@ -119,7 +119,7 @@ fun LoginScreen(
                     FormTextField(
                         value = estado.pin,
                         onValueChange = { viewModel.onPinChange(it) },
-                        label = "PIN (4 a 6 dígitos)",
+                        label = "PIN (6 dígitos)",
                         error = estado.pinError,
                         enabled = camposActivos,
                         leadingIcon = Icons.Default.Lock,
