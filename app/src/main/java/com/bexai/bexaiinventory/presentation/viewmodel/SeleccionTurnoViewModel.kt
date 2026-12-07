@@ -60,7 +60,7 @@ class SeleccionViewModel(application: Application) : AndroidViewModel(applicatio
     fun comenzar(operadorCodigo: String, onListo: (Rol) -> Unit) {
         val a = asignacion ?: return
         viewModelScope.launch {
-            jornadaRepo.iniciar(operadorCodigo, a.sucursalId, a.turno)
+            jornadaRepo.iniciar(operadorCodigo, a.sucursalId, a.turno, getApplication())
             onListo(a.rol)
         }
     }

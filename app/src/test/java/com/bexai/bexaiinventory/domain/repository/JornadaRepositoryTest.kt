@@ -6,7 +6,11 @@ import com.bexai.bexaiinventory.data.local.entity.Jornada
 import com.bexai.bexaiinventory.data.local.entity.JornadaDetalle
 import com.bexai.bexaiinventory.data.local.entity.Sucursal
 import com.bexai.bexaiinventory.data.local.seed.MockData
+import com.bexai.bexaiinventory.data.remote.api.InventoryApiService
+import com.bexai.bexaiinventory.data.remote.dto.JornadaRequestDto
+import com.bexai.bexaiinventory.data.remote.dto.JornadaResponseDto
 import com.bexai.bexaiinventory.domain.model.Turno
+import retrofit2.Response
 import io.kotest.matchers.shouldBe
 import io.mockk.coEvery
 import io.mockk.coVerify
@@ -102,5 +106,27 @@ class JornadaRepositoryTest {
 
         coVerify(exactly = 0) { sucursalDao.agregarSucursal(any()) }
         coVerify(exactly = 0) { jornadaDao.guardarJornada(any()) }
+    }
+
+    @Test
+    fun `iniciar y terminar sincronizan con la API cuando esta disponible`() = runTest {
+        val api = mockk<InventoryApiService>()
+        coEvery { api.iniciarJornada(any()) } returns Response.success(JornadaResponseDto(id = 1L, activa = true))
+        coEvery { api.terminarJornada(any()) } returns Response.success(JornadaResponseDto(id = 1L, activa = false))
+        val repoConApi = JornadaRepository(sucursalDao, jornadaDao, api)
+
+        repoConApi.iniciar("OP-1001", 2, Turno.TARDE)
+        repoConApi.terminar("OP-1001")
+
+        coVerify {
+            api.iniciarJornada(
+                JornadaRequestDto(
+                    operadorCodigo = "OP-1001",
+                    sucursalId = 2L,
+                    turno = "TARDE"
+                )
+            )
+        }
+        coVerify { api.terminarJornada("OP-1001") }
     }
 }

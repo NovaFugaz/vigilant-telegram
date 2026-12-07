@@ -6,6 +6,8 @@ import com.bexai.bexaiinventory.data.remote.dto.AlertaResponseDto
 import com.bexai.bexaiinventory.data.remote.dto.ConteoFisicoRequestDto
 import com.bexai.bexaiinventory.data.remote.dto.ConteoFisicoResponseDto
 import com.bexai.bexaiinventory.data.remote.dto.EstadoRequestDto
+import com.bexai.bexaiinventory.data.remote.dto.JornadaRequestDto
+import com.bexai.bexaiinventory.data.remote.dto.JornadaResponseDto
 import com.bexai.bexaiinventory.data.remote.dto.MetricasJornadaDto
 import com.bexai.bexaiinventory.data.remote.dto.PageResponseDto
 import com.bexai.bexaiinventory.data.remote.dto.ProductoDto
@@ -136,4 +138,15 @@ interface InventoryApiService {
     // Alertas
     @DELETE("api/inventory/alertas/{id}")
     suspend fun eliminarAlerta(@Path("id") id: String): Response<Unit>
+
+    // Jornadas
+    @POST("api/inventory/jornadas/iniciar")
+    suspend fun iniciarJornada(
+        @Body request: JornadaRequestDto
+    ): Response<JornadaResponseDto>
+
+    @POST("api/inventory/jornadas/terminar")
+    suspend fun terminarJornada(
+        @Query("operadorCodigo") operadorCodigo: String? = null
+    ): Response<JornadaResponseDto>
 }
