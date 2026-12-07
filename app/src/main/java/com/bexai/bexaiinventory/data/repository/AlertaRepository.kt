@@ -53,8 +53,8 @@ class AlertaRepository @Inject constructor(
                             stockRequerido = dto.stockRequerido ?: 0,
                             ubicacionNombre = dto.ubicacionNombre ?: "",
                             severidadAlerta = dto.severidad ?: "ADVERTENCIA_PREVENTIVA",
-                            fechaIso = "2026-12-04",
-                            horaIso = "15:00:00",
+                            fechaIso = dto.fechaIso ?: "2026-12-04",
+                            horaIso = dto.horaIso ?: "15:00:00",
                             atendida = dto.atendida ?: false
                         )
                     }

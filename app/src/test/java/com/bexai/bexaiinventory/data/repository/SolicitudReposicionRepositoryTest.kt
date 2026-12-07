@@ -90,7 +90,7 @@ class SolicitudReposicionRepositoryTest {
 
     @Test
     fun `seed usa los datos del servidor y no consulta Room`() = runTest {
-        val dto = SolicitudResponseDto(1L, null, null, null, null, null, null, null, null, null)
+        val dto = SolicitudResponseDto(42L, null, null, null, null, null, null, null, null, null)
         coEvery { api.listarSolicitudes(1L) } returns Response.success(listOf(dto))
 
         repo().seedSolicitudes()
@@ -98,6 +98,7 @@ class SolicitudReposicionRepositoryTest {
         val slot = slot<List<SolicitudReposicionEntity>>()
         coVerify { solicitudDao.insertarSolicitudes(capture(slot)) }
         with(slot.captured.single()) {
+            id shouldBe 42
             cantidad shouldBe 1
             prioridad shouldBe "Normal"
             estado shouldBe "Pendiente"

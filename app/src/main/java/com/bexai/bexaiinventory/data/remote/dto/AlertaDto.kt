@@ -23,5 +23,7 @@ data class AlertaResponseDto(
     @SerializedName("stockRequerido") val stockRequerido: Int?,
     @SerializedName("ubicacionNombre") val ubicacionNombre: String?,
     @SerializedName("severidad") val severidad: String?,
-    @SerializedName("atendida") val atendida: Boolean? = false
+    @SerializedName("atendida") val atendida: Boolean? = false,
+    @SerializedName("fechaIso") val fechaIso: String? = null,
+    @SerializedName("horaIso") val horaIso: String? = null
 )

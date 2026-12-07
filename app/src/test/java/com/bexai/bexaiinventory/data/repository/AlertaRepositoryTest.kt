@@ -39,7 +39,25 @@ class AlertaRepositoryTest {
             id shouldBe "A-1"
             tituloAlerta shouldBe "Alerta"
             severidadAlerta shouldBe "ADVERTENCIA_PREVENTIVA"
+            fechaIso shouldBe "2026-12-04"
+            horaIso shouldBe "15:00:00"
             atendida shouldBe false
+        }
+    }
+
+    @Test
+    fun `sync preserva fechaIso y horaIso reales del servidor`() = runTest {
+        val dto = dtoVacio("A-2").copy(fechaIso = "2026-05-10", horaIso = "09:45:12")
+        coEvery { api.listarAlertas(any()) } returns Response.success(listOf(dto))
+
+        val result = AlertaRepository(dao, api).syncAlertasDesdeApi()
+
+        result.isSuccess shouldBe true
+        val slot = slot<List<AlertaEntity>>()
+        coVerify { dao.insertarAlertas(capture(slot)) }
+        with(slot.captured.single()) {
+            fechaIso shouldBe "2026-05-10"
+            horaIso shouldBe "09:45:12"
         }
     }
 
