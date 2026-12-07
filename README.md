@@ -6,8 +6,8 @@ Aplicación móvil para Android desarrollada en **Kotlin** y **Jetpack Compose**
 
 ## Integrantes del Equipo
 
-- **Elba Sánchez** - *Desarrolladora Android / Backend*
-- **Ignacia Padilla** - *Desarrolladora Android / UI-UX*
+- **Elba Sánchez** - *Desarrolladora Android*
+- **Ignacia Padilla** - *Desarrolladora Android*
 
 ---
 
