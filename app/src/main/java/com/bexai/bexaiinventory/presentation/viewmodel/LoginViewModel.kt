@@ -4,13 +4,20 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.bexai.bexaiinventory.data.local.AppDataBase
+import com.bexai.bexaiinventory.data.local.entity.SolicitudRecuperacionEntity
+import com.bexai.bexaiinventory.data.remote.dto.SolicitudRecuperacionRequestDto
+import com.bexai.bexaiinventory.di.RepositoryEntryPoint
 import com.bexai.bexaiinventory.domain.model.LoginModel
 import com.bexai.bexaiinventory.domain.repository.OperadorRepository
+import dagger.hilt.android.EntryPointAccessors
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class LoginViewModel @JvmOverloads constructor(
     application: Application,
@@ -45,8 +52,8 @@ class LoginViewModel @JvmOverloads constructor(
             return
         }
 
-        if (estado.pin.length != 6) {
-            _uiState.update { it.copy(pinError = "El PIN debe tener 6 dígitos") }
+        if (estado.pin.length !in 4..6) {
+            _uiState.update { it.copy(pinError = "El PIN debe tener entre 4 y 6 dígitos") }
             return
         }
 
@@ -67,6 +74,47 @@ class LoginViewModel @JvmOverloads constructor(
                     }
                 }
             )
+        }
+    }
+
+    suspend fun solicitarRecuperacion(codigo: String, nombre: String, motivo: String) {
+        val mensajeFinal = motivo.ifBlank { "Olvidó PIN de acceso" }
+        val fechaFallback = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()).format(Date())
+        var entity = SolicitudRecuperacionEntity(
+            operadorCodigo = codigo.trim().uppercase(),
+            nombreOperador = nombre.trim(),
+            mensaje = mensajeFinal,
+            fechaHora = fechaFallback
+        )
+
+        try {
+            val api = EntryPointAccessors.fromApplication(
+                getApplication<Application>().applicationContext,
+                RepositoryEntryPoint::class.java
+            ).authApiService()
+
+            val response = api.solicitarRecuperacion(
+                SolicitudRecuperacionRequestDto(
+                    operadorCodigo = entity.operadorCodigo,
+                    nombreOperador = entity.nombreOperador,
+                    mensaje = entity.mensaje
+                )
+            )
+            if (response.isSuccessful && response.body() != null) {
+                val dto = response.body()!!
+                entity = entity.copy(
+                    id = dto.id,
+                    fechaHora = dto.fechaHora ?: fechaFallback,
+                    atendida = dto.atendida ?: false
+                )
+            }
+        } catch (_: Exception) {
+            // Fallback local en Room
+        }
+
+        try {
+            AppDataBase.getDatabase(getApplication()).solicitudRecuperacionDao().insertar(entity)
+        } catch (_: Exception) {
         }
     }
 }

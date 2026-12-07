@@ -90,7 +90,7 @@ class LoginViewModelTest {
     }
 
     @Test
-    fun validarFailsWhenPinLengthIsNot6() = runTest {
+    fun validarFailsWhenPinLengthIsOutside4To6() = runTest {
         val viewModel = LoginViewModel(application, operadorRepository)
 
         viewModel.uiState.test {
@@ -104,7 +104,7 @@ class LoginViewModelTest {
 
             viewModel.validar()
             val updated = awaitItem()
-            updated.pinError shouldBe "El PIN debe tener 6 dígitos"
+            updated.pinError shouldBe "El PIN debe tener entre 4 y 6 dígitos"
         }
     }
 }
