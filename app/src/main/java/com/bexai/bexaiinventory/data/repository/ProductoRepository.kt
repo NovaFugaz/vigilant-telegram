@@ -5,6 +5,7 @@ import com.bexai.bexaiinventory.data.local.dao.ProductoDao
 import com.bexai.bexaiinventory.data.local.entity.ProductoEntity
 import com.bexai.bexaiinventory.data.local.seed.MockData
 import com.bexai.bexaiinventory.data.mapper.toDomain
+import com.bexai.bexaiinventory.data.mapper.toDto
 import com.bexai.bexaiinventory.data.mapper.toEntity
 import com.bexai.bexaiinventory.data.remote.api.InventoryApiService
 import com.bexai.bexaiinventory.data.remote.dto.ActualizarStockRequestDto
@@ -87,8 +88,13 @@ class ProductoRepository @Inject constructor(
         }
     }
 
-    suspend fun guardarProducto(productoEntity: ProductoEntity) {
+    suspend fun guardarProducto(productoEntity: ProductoEntity, context: Context? = null) {
         productoDao.insertarProductos(listOf(productoEntity))
+        try {
+            val api = resolveApi(context)
+            api?.crearProducto(productoEntity.toDto())
+        } catch (_: Exception) {
+        }
     }
 
     suspend fun actualizarStock(

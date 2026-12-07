@@ -35,15 +35,15 @@ fun com.bexai.bexaiinventory.data.remote.dto.ProductoDto.toDomain(): Producto {
         ean13 = ean13 ?: "",
         nombre = nombre,
         descripcion = descripcion ?: "",
-        stockTienda = 0,
+        stockTienda = this.stockTienda ?: 0,
         stockMinimo = stockMinimo ?: 0,
         unidadMedida = UnidadMedida.fromString(unidadMedida ?: "UN"),
         valor = (valor ?: 0.0).toLong(),
         Ubicacion = Ubicacion(
-            zona = "Z-01",
-            pasillo = "P-01",
-            estante = "E-01",
-            nivel = "N-01"
+            zona = this.zona ?: "Principal",
+            pasillo = this.pasillo ?: "P-01",
+            estante = this.estante ?: "1",
+            nivel = this.nivel ?: "1"
         )
     )
 }
@@ -54,14 +54,33 @@ fun com.bexai.bexaiinventory.data.remote.dto.ProductoDto.toEntity(sucursalId: In
         ean13 = ean13 ?: "",
         nombre = nombre,
         descripcion = descripcion ?: "",
-        stockTienda = 0,
+        stockTienda = this.stockTienda ?: 0,
         stockMinimo = stockMinimo ?: 0,
         unidadMedida = unidadMedida ?: "UN",
         valor = (valor ?: 0.0).toLong(),
-        sucursalId = sucursalId,
-        zona = "Z-01",
-        pasillo = "P-01",
-        estante = "E-01",
-        nivel = "N-01"
+        sucursalId = this.sucursalId?.toInt() ?: sucursalId,
+        zona = this.zona ?: "Principal",
+        pasillo = this.pasillo ?: "P-01",
+        estante = this.estante ?: "1",
+        nivel = this.nivel ?: "1"
+    )
+}
+
+fun ProductoEntity.toDto(): com.bexai.bexaiinventory.data.remote.dto.ProductoDto {
+    return com.bexai.bexaiinventory.data.remote.dto.ProductoDto(
+        sku = sku,
+        ean13 = ean13.ifBlank { null },
+        nombre = nombre,
+        descripcion = descripcion.ifBlank { null },
+        unidadMedida = unidadMedida,
+        valor = valor.toDouble(),
+        stockMinimo = stockMinimo,
+        activo = true,
+        sucursalId = sucursalId.toLong(),
+        stockTienda = stockTienda,
+        pasillo = pasillo,
+        estante = estante,
+        nivel = nivel,
+        zona = zona
     )
 }

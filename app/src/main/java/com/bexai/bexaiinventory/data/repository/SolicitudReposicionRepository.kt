@@ -45,6 +45,7 @@ class SolicitudReposicionRepository @Inject constructor(
                     if (dtos.isNotEmpty()) {
                         val entities = dtos.map { dto ->
                             SolicitudReposicionEntity(
+                                id = dto.id.toInt(),
                                 sku = dto.sku ?: "",
                                 nombreProducto = dto.nombreProducto ?: "",
                                 cantidad = dto.cantidad ?: 1,

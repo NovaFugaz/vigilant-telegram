@@ -119,7 +119,7 @@ fun LoginScreen(
                     FormTextField(
                         value = estado.pin,
                         onValueChange = { viewModel.onPinChange(it) },
-                        label = "PIN (6 dígitos)",
+                        label = "PIN (4 a 6 dígitos)",
                         error = estado.pinError,
                         enabled = camposActivos,
                         leadingIcon = Icons.Default.Lock,
@@ -139,7 +139,12 @@ fun LoginScreen(
                     var mostrarRecuperacion by remember { mutableStateOf(false) }
 
                     if (mostrarRecuperacion) {
-                        SolicitarRecuperacionDialog(onDismiss = { mostrarRecuperacion = false })
+                        SolicitarRecuperacionDialog(
+                            onDismiss = { mostrarRecuperacion = false },
+                            onEnviarSolicitud = { codigo, nombre, motivo ->
+                                viewModel.solicitarRecuperacion(codigo, nombre, motivo)
+                            }
+                        )
                     }
 
                     TextButton(

@@ -27,7 +27,7 @@ class JornadaViewModel(
     val codigo: String = savedStateHandle["codigo"] ?: ""
 
     fun terminarJornada() {
-        viewModelScope.launch { repository.terminar(codigo) }
+        viewModelScope.launch { repository.terminar(codigo, getApplication()) }
     }
 
     val estado: StateFlow<JornadaEstado> = repository.jornada(codigo)
