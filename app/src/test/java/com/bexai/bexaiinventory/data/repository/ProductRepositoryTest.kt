@@ -127,12 +127,14 @@ class ProductoRepositoryTest {
     }
 
     @Test
-    fun `guardarProducto delega al DAO`() = runTest {
+    fun `guardarProducto delega al DAO y sincroniza con el servidor`() = runTest {
         val entity = productoEntity("S1")
+        coEvery { api.crearProducto(any()) } returns Response.success(ProductoDto(sku = "S1", nombre = entity.nombre))
 
-        ProductoRepository(dao).guardarProducto(entity)
+        ProductoRepository(dao, api).guardarProducto(entity)
 
         coVerify { dao.insertarProductos(listOf(entity)) }
+        coVerify { api.crearProducto(match { it.sku == "S1" && it.stockTienda == entity.stockTienda }) }
     }
 
     @Test

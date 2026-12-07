@@ -10,7 +10,13 @@ data class ProductoDto(
     @SerializedName("unidadMedida") val unidadMedida: String? = null,
     @SerializedName("valor") val valor: Double? = null,
     @SerializedName("stockMinimo") val stockMinimo: Int? = null,
-    @SerializedName("activo") val activo: Boolean? = true
+    @SerializedName("activo") val activo: Boolean? = true,
+    @SerializedName("sucursalId") val sucursalId: Long? = null,
+    @SerializedName("stockTienda") val stockTienda: Int? = null,
+    @SerializedName("pasillo") val pasillo: String? = null,
+    @SerializedName("estante") val estante: String? = null,
+    @SerializedName("nivel") val nivel: String? = null,
+    @SerializedName("zona") val zona: String? = null
 )
 
 data class ActualizarStockRequestDto(

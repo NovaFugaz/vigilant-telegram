@@ -52,7 +52,13 @@ class ProductoMapperTest {
             unidadMedida = "KG",
             valor = 2500.0,
             stockMinimo = 15,
-            activo = true
+            activo = true,
+            sucursalId = 2L,
+            stockTienda = 42,
+            pasillo = "P-04",
+            estante = "E-02",
+            nivel = "3",
+            zona = "Bodega Norte"
         )
 
         val domain = dto.toDomain()
@@ -61,14 +67,14 @@ class ProductoMapperTest {
         domain.ean13 shouldBe "7790000111122"
         domain.nombre shouldBe "Producto DTO"
         domain.descripcion shouldBe "Desc DTO"
-        domain.stockTienda shouldBe 0
+        domain.stockTienda shouldBe 42
         domain.stockMinimo shouldBe 15
         domain.unidadMedida shouldBe UnidadMedida.Kilogramos
         domain.valor shouldBe 2500L
-        domain.Ubicacion.zona shouldBe "Z-01"
-        domain.Ubicacion.pasillo shouldBe "P-01"
-        domain.Ubicacion.estante shouldBe "E-01"
-        domain.Ubicacion.nivel shouldBe "N-01"
+        domain.Ubicacion.zona shouldBe "Bodega Norte"
+        domain.Ubicacion.pasillo shouldBe "P-04"
+        domain.Ubicacion.estante shouldBe "E-02"
+        domain.Ubicacion.nivel shouldBe "3"
     }
 
     @Test
@@ -94,6 +100,10 @@ class ProductoMapperTest {
         domain.stockMinimo shouldBe 0
         domain.unidadMedida shouldBe UnidadMedida.Unidades
         domain.valor shouldBe 0L
+        domain.Ubicacion.zona shouldBe "Principal"
+        domain.Ubicacion.pasillo shouldBe "P-01"
+        domain.Ubicacion.estante shouldBe "1"
+        domain.Ubicacion.nivel shouldBe "1"
     }
 
     @Test
@@ -105,7 +115,13 @@ class ProductoMapperTest {
             descripcion = "Desc Entity",
             unidadMedida = "LT",
             valor = 1200.0,
-            stockMinimo = 8
+            stockMinimo = 8,
+            sucursalId = 3L,
+            stockTienda = 19,
+            pasillo = "P-07",
+            estante = "2",
+            nivel = "4",
+            zona = "Refrigerados"
         )
 
         val entity = dto.toEntity()
@@ -114,15 +130,15 @@ class ProductoMapperTest {
         entity.ean13 shouldBe "7799988776655"
         entity.nombre shouldBe "Producto DTO Entity"
         entity.descripcion shouldBe "Desc Entity"
-        entity.stockTienda shouldBe 0
+        entity.stockTienda shouldBe 19
         entity.stockMinimo shouldBe 8
         entity.unidadMedida shouldBe "LT"
         entity.valor shouldBe 1200L
-        entity.sucursalId shouldBe 1
-        entity.zona shouldBe "Z-01"
-        entity.pasillo shouldBe "P-01"
-        entity.estante shouldBe "E-01"
-        entity.nivel shouldBe "N-01"
+        entity.sucursalId shouldBe 3
+        entity.zona shouldBe "Refrigerados"
+        entity.pasillo shouldBe "P-07"
+        entity.estante shouldBe "2"
+        entity.nivel shouldBe "4"
     }
 
     @Test
@@ -148,6 +164,10 @@ class ProductoMapperTest {
         entity.unidadMedida shouldBe "UN"
         entity.valor shouldBe 0L
         entity.sucursalId shouldBe 5
+        entity.zona shouldBe "Principal"
+        entity.pasillo shouldBe "P-01"
+        entity.estante shouldBe "1"
+        entity.nivel shouldBe "1"
     }
 }
 

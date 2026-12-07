@@ -52,7 +52,7 @@ class ScannerViewModel(
         if (_uiState.value.codigoEscaneado == codigo) return
 
         viewModelScope.launch {
-            val producto = repository.buscarPorCodigo(codigo, sucursalId)
+            val producto = repository.buscarPorCodigo(codigo, sucursalId, context = getApplication())
 
             if (producto != null) {
                 // Producto EXISTENTE en Room
@@ -136,11 +136,11 @@ class ScannerViewModel(
                 sucursalId = sucursalId
             )
 
-            // Guardamos en Room
-            repository.guardarProducto(nuevoEntity)
+            // Guardamos en Room y sincronizamos con el servidor
+            repository.guardarProducto(nuevoEntity, context = getApplication())
 
             // Buscamos el producto recién guardado para actualizar la UI
-            val productoGuardado = repository.buscarPorCodigo(codigo, sucursalId)
+            val productoGuardado = repository.buscarPorCodigo(codigo, sucursalId, context = getApplication())
 
             // Actualizamos la UI: cerramos el diálogo y mostramos el producto registrado
             _uiState.update {
